@@ -29,17 +29,23 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.caraalink.R
+import dev.caraalink.aa.AndroidAutoServer
 import dev.caraalink.settings.AppSettings
 import dev.caraalink.ui.theme.Ink
 
 // IBRAE Auto Bridge (2026-12-05): help as one expandable list in the same words the home screen uses.
+// IBRAE Link (2026-12-05): answers that send you into Android Auto carry a button that opens it,
+// since newer phones show no Android Auto icon (the owner couldn't find it).
+private class Faq(val q: Int, val a: Int, val opensAa: Boolean = false)
+
 private val FAQ = listOf(
-    R.string.help_blank_q to R.string.help_blank_a,
-    R.string.help_tap_q to R.string.help_tap_a,
-    R.string.help_dots_q to R.string.help_dots_a,
-    R.string.help_ask_q to R.string.help_ask_a,
-    R.string.help_starting_q to R.string.help_starting_a,
-    R.string.help_qdlink_q to R.string.help_qdlink_a,
+    Faq(R.string.help_where_q, R.string.help_where_a, opensAa = true),
+    Faq(R.string.help_blank_q, R.string.help_blank_a),
+    Faq(R.string.help_tap_q, R.string.help_tap_a, opensAa = true),
+    Faq(R.string.help_dots_q, R.string.help_dots_a, opensAa = true),
+    Faq(R.string.help_ask_q, R.string.help_ask_a),
+    Faq(R.string.help_starting_q, R.string.help_starting_a, opensAa = true),
+    Faq(R.string.help_qdlink_q, R.string.help_qdlink_a),
 )
 
 @Composable
@@ -48,6 +54,7 @@ fun HelpScreen(onBack: () -> Unit, onRunSetup: () -> Unit) {
     val scope = rememberCoroutineScope()
     var open by rememberSaveable { mutableIntStateOf(0) }
     val menu = stringResource(R.string.menu_start_server)
+    val stopMenu = stringResource(R.string.menu_stop_server)
     SystemBars(night = false)
 
     SubPage(
@@ -68,7 +75,7 @@ fun HelpScreen(onBack: () -> Unit, onRunSetup: () -> Unit) {
             fontSize = 16.sp, lineHeight = 23.sp, color = Ink.Muted,
         )
         RowRule()
-        FAQ.forEachIndexed { i, (q, a) ->
+        FAQ.forEachIndexed { i, item ->
             val expanded = open == i
             val state = stringResource(if (expanded) R.string.state_expanded else R.string.state_collapsed)
             Column(Modifier.fillMaxWidth().animateContentSize()) {
@@ -81,15 +88,20 @@ fun HelpScreen(onBack: () -> Unit, onRunSetup: () -> Unit) {
                         .padding(vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(stringResource(q), Modifier.weight(1f), fontSize = 17.sp, lineHeight = 22.sp, fontWeight = FontWeight.SemiBold, color = Ink.Ink)
+                    Text(stringResource(item.q), Modifier.weight(1f), fontSize = 17.sp, lineHeight = 22.sp, fontWeight = FontWeight.SemiBold, color = Ink.Ink)
                     Spacer(Modifier.width(16.dp))
                     Text(if (expanded) "−" else "+", fontSize = 24.sp, color = Ink.Muted)
                 }
                 if (expanded) {
                     Text(
-                        stringResource(a, menu), Modifier.padding(end = 36.dp, bottom = 18.dp),
+                        stringResource(item.a, menu, stopMenu),
+                        Modifier.padding(end = 36.dp, bottom = if (item.opensAa) 12.dp else 18.dp),
                         fontSize = 15.sp, lineHeight = 23.sp, color = Ink.Muted,
                     )
+                    if (item.opensAa) {
+                        OutlineButton(stringResource(R.string.open_aa), { AndroidAutoServer.openSettings(context) }, line = Ink.Ink, content = Ink.Ink)
+                        Spacer(Modifier.height(18.dp))
+                    }
                 }
             }
             RowRule()

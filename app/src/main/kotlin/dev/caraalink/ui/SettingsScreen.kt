@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.preference.PreferenceManager
 import dev.caraalink.R
+import dev.caraalink.aa.AndroidAutoServer
 import dev.caraalink.settings.SettingsActivity
 import dev.caraalink.ui.theme.Ink
 
@@ -69,6 +70,8 @@ fun SettingsScreen(onBack: () -> Unit, onHelp: () -> Unit, onAbout: () -> Unit) 
         NavRow(stringResource(R.string.settings_profiles), divider = false, onClick = advanced)
 
         GroupTitle(stringResource(R.string.settings_connection))
+        // IBRAE Link (2026-12-05): Android Auto has no icon on newer phones; reachable here at any time.
+        NavRow(stringResource(R.string.open_aa)) { AndroidAutoServer.openSettings(context) }
         SwitchRow(
             stringResource(R.string.settings_reconnect), stringResource(R.string.settings_reconnect_body), reconnect,
             onChange = { reconnect = it; prefs.edit().putBoolean("auto_reconnect_usb", it).apply() },

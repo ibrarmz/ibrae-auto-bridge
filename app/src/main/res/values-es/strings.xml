@@ -2,17 +2,20 @@
 <!-- IBRAE Auto Bridge (2026-12-05): Spanish translation. -->
 <resources>
     <string name="car_waiting_title">Inicia Android Auto en tu teléfono</string>
-    <string name="car_waiting_body">Abre Android Auto, toca ⋮ y luego Start head unit server.</string>
+    <!-- Menú de Android Auto tal como aparece en un teléfono en español (Galaxy S24+, 2026-12-05). -->
+    <string name="menu_start_server">Iniciar servidor unidad princ.</string>
+    <string name="menu_stop_server">Detener serv. unidad principal</string>
+    <string name="car_waiting_body">Abre Android Auto, toca ⋮ y luego «Iniciar servidor unidad princ.».</string>
     <string name="car_starting">Iniciando Android Auto…</string>
     <string name="car_not_responding_title">Android Auto no responde</string>
-    <string name="car_not_responding_body">En tu teléfono, abre Android Auto, toca ⋮, Stop head unit server y luego Start head unit server.</string>
+    <string name="car_not_responding_body">En tu teléfono, abre Android Auto, toca ⋮, «Detener serv. unidad principal» y luego «Iniciar servidor unidad princ.».</string>
     <string name="car_closed_title">Android Auto está cerrado</string>
     <string name="car_open_aa">Abrir Android Auto</string>
 
     <string name="notif_needs_tap_title">Android Auto necesita un toque</string>
-    <string name="notif_needs_tap_text">Tu coche está conectado. Toca aquí y luego ⋮ → Start head unit server.</string>
+    <string name="notif_needs_tap_text">Tu coche está conectado. Toca aquí y luego ⋮ → «Iniciar servidor unidad princ.».</string>
     <string name="notif_not_responding_title">Android Auto no responde</string>
-    <string name="notif_not_responding_text">Toca aquí y luego ⋮ → Stop head unit server y después Start head unit server.</string>
+    <string name="notif_not_responding_text">Toca aquí y luego ⋮ → «Detener serv. unidad principal» y después «Iniciar servidor unidad princ.».</string>
     <string name="notif_open_aa">Abrir Android Auto</string>
     <string name="fgs_channel">Conexión con el coche</string>
     <string name="fgs_connecting">Conectando con tu coche…</string>
@@ -76,16 +79,18 @@
 
     <string name="help">Ayuda</string>
     <string name="help_intro">Lo que suele fallar y cómo arreglarlo.</string>
+    <string name="help_where_q">¿Dónde está Android Auto?</string>
+    <string name="help_where_a">En los teléfonos nuevos no tiene ícono: está en Ajustes del teléfono, Dispositivos conectados, Android Auto. El botón de abajo lo abre directo.</string>
     <string name="help_blank_q">El coche no muestra nada</string>
     <string name="help_blank_a">Revisa que sea un cable de datos y que esté bien conectado. Luego abre esta app: si dice «Falta un toque», sigue los pasos que aparecen ahí.</string>
     <string name="help_tap_q">Me pide «un toque» cada vez</string>
     <string name="help_tap_a">Es normal después de reiniciar el teléfono: Android Auto se pausa. Abre Android Auto, toca los tres puntos de arriba a la derecha y elige %1$s.</string>
     <string name="help_dots_q">No veo los tres puntos</string>
-    <string name="help_dots_a">Aparecen solo cuando activas las opciones ocultas: en Android Auto, baja hasta el final y toca Versión 10 veces seguidas.</string>
+    <string name="help_dots_a">Aparecen solo cuando activas las opciones ocultas: abre Android Auto, baja hasta el final y toca Versión 10 veces seguidas.</string>
     <string name="help_ask_q">El teléfono pregunta qué app abrir</string>
     <string name="help_ask_a">Elige IBRAE Link y después «Siempre». No volverá a preguntar.</string>
-    <string name="help_starting_q">Se queda en «Iniciando…»</string>
-    <string name="help_starting_a">Cierra Android Auto por completo: Ajustes del teléfono, Apps, Android Auto, Forzar detención. Luego abre esta app y sigue los pasos de «Falta un toque».</string>
+    <string name="help_starting_q">Se queda en «Iniciando…» o Android Auto no responde</string>
+    <string name="help_starting_a">Reinicia el servidor de Android Auto: abre Android Auto, toca los tres puntos, elige %2$s y luego vuelve a tocar los tres puntos y elige %1$s. Si no se arregla, fuerza la detención de Android Auto (Ajustes del teléfono, Apps, Android Auto) y sigue los pasos de «Falta un toque».</string>
     <string name="help_qdlink_q">Se abre la app QDLink en vez de esta</string>
     <string name="help_qdlink_a">En Ajustes del teléfono, ve a Apps, QDLink, Abrir de forma predeterminada, y borra la opción. Desconecta, vuelve a conectar y elige IBRAE Link.</string>
     <string name="help_setup_again">Repetir la configuración</string>

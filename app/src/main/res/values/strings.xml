@@ -11,9 +11,10 @@
     <string name="car_closed_title">Android Auto is closed</string>
     <string name="car_open_aa">Open Android Auto</string>
 
-    <!-- Android Auto's own developer menu labels. Android Auto shows them in English. -->
-    <string name="menu_start_server" translatable="false">Start head unit server</string>
-    <string name="menu_stop_server" translatable="false">Stop head unit server</string>
+    <!-- Android Auto's own developer menu labels, exactly as Android Auto shows them.
+         IBRAE Link (2026-12-05): translated per language; a Spanish phone shows them in Spanish. -->
+    <string name="menu_start_server">Start head unit server</string>
+    <string name="menu_stop_server">Stop head unit server</string>
 
     <!-- Notifications -->
     <string name="notif_channel" translatable="false">Android Auto</string>
@@ -88,16 +89,18 @@
     <!-- Help -->
     <string name="help">Help</string>
     <string name="help_intro">What usually goes wrong, and how to fix it.</string>
+    <string name="help_where_q">Where is Android Auto?</string>
+    <string name="help_where_a">It has no icon on newer phones: it lives in phone Settings, Connected devices, Android Auto. The button below opens it directly.</string>
     <string name="help_blank_q">The car shows nothing</string>
     <string name="help_blank_a">Check that it\'s a data cable and that it\'s plugged in firmly. Then open this app: if it says \"Needs a tap\", follow the steps shown there.</string>
     <string name="help_tap_q">It asks for \"a tap\" every time</string>
     <string name="help_tap_a">That\'s normal after the phone restarts: Android Auto pauses. Open Android Auto, tap the three dots at the top right and choose %1$s.</string>
     <string name="help_dots_q">I can\'t see the three dots</string>
-    <string name="help_dots_a">They only appear once the hidden options are on: in Android Auto, scroll to the bottom and tap Version 10 times in a row.</string>
+    <string name="help_dots_a">They only appear once the hidden options are on: open Android Auto, scroll to the bottom and tap Version 10 times in a row.</string>
     <string name="help_ask_q">The phone asks which app to open</string>
     <string name="help_ask_a">Choose IBRAE Link, then Always. It won\'t ask again.</string>
-    <string name="help_starting_q">It stays on \"Starting…\"</string>
-    <string name="help_starting_a">Close Android Auto completely: phone Settings, Apps, Android Auto, Force stop. Then open this app and follow the \"Needs a tap\" steps.</string>
+    <string name="help_starting_q">It stays on \"Starting…\" or Android Auto doesn\'t respond</string>
+    <string name="help_starting_a">Restart Android Auto\'s server: open Android Auto, tap the three dots, choose %2$s, then tap the three dots again and choose %1$s. If that doesn\'t help, force stop Android Auto (phone Settings, Apps, Android Auto) and follow the \"Needs a tap\" steps.</string>
     <string name="help_qdlink_q">The QDLink app opens instead</string>
     <string name="help_qdlink_a">In phone Settings, go to Apps, QDLink, Open by default, and clear it. Unplug, plug back in and choose IBRAE Link.</string>
     <string name="help_setup_again">Run setup again</string>
