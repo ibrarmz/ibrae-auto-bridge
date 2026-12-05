@@ -67,6 +67,7 @@ class AaSessionProbe(
         private const val TAG = "AaSessionProbe"
         private const val SHUTDOWN_ACK_TIMEOUT_MS = 1_000L
         private const val SENSOR_NIGHT_MODE = 10L
+        private const val SENSOR_DRIVING_STATUS = 13L
 
         @Volatile
         var active: AaSessionProbe? = null
@@ -177,6 +178,10 @@ class AaSessionProbe(
 
     @Volatile
     private var micCapture: AaMicCapture? = null
+
+    /** IBRAE Link (2026-12-05): GPS-based parked detection, only while Android Auto listens for driving status. */
+    @Volatile
+    private var parkedSensor: ParkedSensor? = null
 
     @Volatile
     private var audioPlayer: AaAudioPlayer? = null
@@ -522,8 +527,19 @@ class AaSessionProbe(
                 runCatching { channel.sendChannelSpecific(AaServiceDiscovery.CHANNEL_SENSOR, AaFraming.MSG_SENSOR_EVENT, batch) }
                     .onFailure { logger.log("SENSOR_EVENT send failed: $it") }
             }
+            var drivingStatusSent: Int? = null
+            fun sendDrivingStatusIfChanged() {
+                val status = parkedSensor?.pendingStatus(drivingStatusSent) ?: return
+                drivingStatusSent = status
+                logger.log("TX SENSOR_EVENT driving_status=$status")
+                // SensorBatch.driving_status_data (13) = DrivingStatusData{status (1)}; see ParkedDetector for the source.
+                val batch = AaProtobuf.Writer().message(13, AaProtobuf.Writer().int(1, status).build()).build()
+                runCatching { channel.sendChannelSpecific(AaServiceDiscovery.CHANNEL_SENSOR, AaFraming.MSG_SENSOR_EVENT, batch) }
+                    .onFailure { logger.log("SENSOR_EVENT send failed: $it") }
+            }
             while ((running.get() || draining) && (everEstablished || index < config.maxMessages)) {
                 index++
+                sendDrivingStatusIfChanged()
                 if (System.currentTimeMillis() - lastPingSentAt > 5_000) {
                     lastPingSentAt = System.currentTimeMillis()
                     sendPing(channel)
@@ -738,6 +754,9 @@ class AaSessionProbe(
                             nightSensorStarted = true
                             sendNightIfChanged()
                         }
+                        if (sensorType == SENSOR_DRIVING_STATUS && !config.preview && parkedSensor == null) {
+                            parkedSensor = ParkedSensor(context) { logger.log(it) }.takeIf { it.start() }
+                        }
                     }
                     continue
                 }
@@ -816,6 +835,8 @@ class AaSessionProbe(
             cachedKeyframe = null
             micCapture?.stop()
             micCapture = null
+            parkedSensor?.stop()
+            parkedSensor = null
             audioPlayer?.stop()
             audioPlayer = null
             runCatching { socket?.close() }

@@ -80,6 +80,12 @@
     <string name="settings_connection">Connection</string>
     <string name="settings_reconnect">Reconnect automatically</string>
     <string name="settings_reconnect_body">If the cable loses the connection</string>
+    <string name="settings_parked">Lift the safety pause when stopped</string>
+    <string name="settings_parked_body">Uses GPS only to know whether the car is stopped. Never leaves the phone.</string>
+    <string name="settings_parked_denied">Needs precise location to know when the car is stopped</string>
+    <string name="alert_channel">Car alerts</string>
+    <string name="replug_title">The car didn\'t respond</string>
+    <string name="replug_text">Unplug the cable from the phone and plug it back in. Next time, plug the phone in once the car\'s screen is on.</string>
     <string name="settings_audio">Microphone and audio</string>
     <string name="settings_more">More</string>
     <string name="settings_about">About and donations</string>
@@ -92,7 +98,7 @@
     <string name="help_where_q">Where is Android Auto?</string>
     <string name="help_where_a">It has no icon on newer phones: it lives in phone Settings, Connected devices, Android Auto. The button below opens it directly.</string>
     <string name="help_blank_q">The car shows nothing</string>
-    <string name="help_blank_a">Check that it\'s a data cable and that it\'s plugged in firmly. Then open this app: if it says \"Needs a tap\", follow the steps shown there.</string>
+    <string name="help_blank_a">Plug the phone in once the car\'s screen is already on: if the car starts with the phone plugged in, it usually doesn\'t respond. If that happens, after 20 seconds the phone tells you to unplug the cable and plug it back in. Also check that it\'s a data cable, and open this app: if it says \"Needs a tap\", follow the steps shown there.</string>
     <string name="help_tap_q">It asks for \"a tap\" every time</string>
     <string name="help_tap_a">That\'s normal after the phone restarts: Android Auto pauses. Open Android Auto, tap the three dots at the top right and choose %1$s.</string>
     <string name="help_dots_q">I can\'t see the three dots</string>

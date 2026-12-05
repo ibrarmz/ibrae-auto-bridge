@@ -27,6 +27,10 @@ object AppSettings {
     fun carConnectedOnce(context: Context): Boolean = prefs(context).getBoolean("car_connected_once", false)
     fun setCarConnectedOnce(context: Context) = prefs(context).edit().putBoolean("car_connected_once", true).apply()
 
+    /** IBRAE Link (2026-12-05): lift Android Auto's driving limits while the GPS says the car is stopped. Off by default. */
+    fun parkedUnlock(context: Context): Boolean = prefs(context).getBoolean("aa_parked_unrestricted", false)
+    fun setParkedUnlock(context: Context, value: Boolean) = prefs(context).edit().putBoolean("aa_parked_unrestricted", value).apply()
+
     fun resolutionMode(context: Context): ResolutionMode =
         when (prefs(context).getString("video_resolution_mode", "auto")) {
             "custom" -> ResolutionMode.CUSTOM

@@ -20,6 +20,10 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Optional: night mode from the sun's position. Never sent anywhere. -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <!-- IBRAE Link (2026-12-05), optional and off by default: GPS speed to tell Android Auto the car is
+         stopped ("Quitar la pausa de seguridad al estar detenido"). Only while connected; never stored or sent. -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <!-- Package visibility (API 30+): needed to launch Android Auto for the

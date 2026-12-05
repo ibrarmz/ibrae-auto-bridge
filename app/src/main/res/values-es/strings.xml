@@ -71,6 +71,12 @@
     <string name="settings_connection">Conexión</string>
     <string name="settings_reconnect">Reconectar automáticamente</string>
     <string name="settings_reconnect_body">Si el cable pierde la conexión</string>
+    <string name="settings_parked">Quitar la pausa de seguridad al estar detenido</string>
+    <string name="settings_parked_body">Usa el GPS solo para saber si el coche está parado. Nunca sale del teléfono.</string>
+    <string name="settings_parked_denied">Necesita la ubicación precisa para saber cuándo el coche está detenido</string>
+    <string name="alert_channel">Avisos del coche</string>
+    <string name="replug_title">El coche no respondió</string>
+    <string name="replug_text">Desconecta el cable del teléfono y vuelve a conectarlo. La próxima vez, conecta el teléfono cuando la pantalla del coche ya esté encendida.</string>
     <string name="settings_audio">Micrófono y audio</string>
     <string name="settings_more">Más</string>
     <string name="settings_about">Acerca de y donaciones</string>
@@ -82,7 +88,7 @@
     <string name="help_where_q">¿Dónde está Android Auto?</string>
     <string name="help_where_a">En los teléfonos nuevos no tiene ícono: está en Ajustes del teléfono, Dispositivos conectados, Android Auto. El botón de abajo lo abre directo.</string>
     <string name="help_blank_q">El coche no muestra nada</string>
-    <string name="help_blank_a">Revisa que sea un cable de datos y que esté bien conectado. Luego abre esta app: si dice «Falta un toque», sigue los pasos que aparecen ahí.</string>
+    <string name="help_blank_a">Conecta el teléfono cuando la pantalla del coche ya esté encendida: si el coche arranca con el teléfono conectado, casi nunca responde. Si pasa, a los 20 segundos el teléfono te avisa que desconectes el cable y lo vuelvas a conectar. Revisa también que sea un cable de datos y abre esta app: si dice «Falta un toque», sigue los pasos que aparecen ahí.</string>
     <string name="help_tap_q">Me pide «un toque» cada vez</string>
     <string name="help_tap_a">Es normal después de reiniciar el teléfono: Android Auto se pausa. Abre Android Auto, toca los tres puntos de arriba a la derecha y elige %1$s.</string>
     <string name="help_dots_q">No veo los tres puntos</string>

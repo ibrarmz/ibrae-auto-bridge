@@ -22,6 +22,9 @@ Solo se corrige la versión más reciente (la rama `main`).
   Una app que se haga pasar por el servidor de Android Auto no recibe micrófono, toques ni video.
 - **Cadena de suministro.** Gradle y todas las dependencias se verifican por SHA-256; las acciones de CI
   están fijadas por commit.
+- **La pausa de seguridad solo se quita estando detenido.** Con la opción activada, IBRAE Link le dice a
+  Android Auto que el coche está parado solo después de 5 s por debajo de 3.6 km/h según el GPS, y vuelve a
+  restringir en cuanto pasa de 7.2 km/h o el GPS deja de responder. Nunca lo hace mientras te mueves.
 - **Registros locales y acotados.** Como máximo 5 archivos de 4 MiB en la carpeta privada de la app; sin
   copia a Descargas desactivada por defecto; sin número de serie del accesorio USB.
 
@@ -49,7 +52,7 @@ cambio en [CHANGES-IBRAE.md](CHANGES-IBRAE.md).
 | V-04 Ganchos de depuración en la actividad exportada | Baja | **Corregido:** solo existen en builds debug y solo escuchan en `127.0.0.1` |
 | V-05 Receptor exportado de «descarga completada» | Baja | **Eliminado** con el actualizador |
 | V-06 Registros sin límite, con identificadores, copiados a Descargas | Baja | **Corregido:** límite de 5 archivos, copia a Descargas desactivada por defecto, sin número de serie |
-| V-07 Seguimiento de ubicación innecesario | Baja | **Corregido:** solo ubicación aproximada, opcional, para el modo noche |
+| V-07 Seguimiento de ubicación innecesario | Baja | **Corregido:** ubicación aproximada opcional para el modo noche. La precisa solo se pide si activas *Quitar la pausa de seguridad al estar detenido*, se usa solo durante la conexión y solo para saber si el coche está parado; nunca se guarda ni se registra |
 | V-08 Servidores Wi-Fi Direct en todas las interfaces | Baja | **Eliminado:** no hay conexión inalámbrica |
 | I-01 Permisos sobrantes | Info | **Corregido** |
 | I-02 Clave de unidad principal embebida | Info | **Aceptado:** es pública y Android Auto la exige |

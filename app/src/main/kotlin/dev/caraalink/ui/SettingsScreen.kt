@@ -1,6 +1,10 @@
 package dev.caraalink.ui
 
+import android.Manifest
 import android.content.Intent
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.ArrayRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -30,6 +34,8 @@ import androidx.compose.ui.unit.sp
 import androidx.preference.PreferenceManager
 import dev.caraalink.R
 import dev.caraalink.aa.AndroidAutoServer
+import dev.caraalink.aa.ParkedSensor
+import dev.caraalink.settings.AppSettings
 import dev.caraalink.settings.SettingsActivity
 import dev.caraalink.ui.theme.Ink
 
@@ -52,6 +58,14 @@ fun SettingsScreen(onBack: () -> Unit, onHelp: () -> Unit, onAbout: () -> Unit) 
     var picking by remember { mutableStateOf<Choice?>(null) }
     var reconnect by remember { mutableStateOf(prefs.getBoolean("auto_reconnect_usb", true)) }
     val advanced = { context.startActivity(Intent(context, SettingsActivity::class.java)) }
+    // IBRAE Link (2026-12-05): opt-in; on only with precise location granted (Android 12+ asks for both at once).
+    var parked by remember { mutableStateOf(ParkedSensor.enabled(context)) }
+    val askLocation = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
+        val granted = result[Manifest.permission.ACCESS_FINE_LOCATION] == true
+        AppSettings.setParkedUnlock(context, granted)
+        parked = granted
+        if (!granted) Toast.makeText(context, R.string.settings_parked_denied, Toast.LENGTH_LONG).show()
+    }
     SystemBars(night = false)
 
     @Composable
@@ -76,7 +90,16 @@ fun SettingsScreen(onBack: () -> Unit, onHelp: () -> Unit, onAbout: () -> Unit) 
             stringResource(R.string.settings_reconnect), stringResource(R.string.settings_reconnect_body), reconnect,
             onChange = { reconnect = it; prefs.edit().putBoolean("auto_reconnect_usb", it).apply() },
         )
-        NavRow(stringResource(R.string.settings_audio), shortLabel(label(AUDIO)), divider = false) { picking = AUDIO }
+        NavRow(stringResource(R.string.settings_audio), shortLabel(label(AUDIO))) { picking = AUDIO }
+        SwitchRow(
+            stringResource(R.string.settings_parked), stringResource(R.string.settings_parked_body), parked,
+            onChange = { on ->
+                if (!on) { AppSettings.setParkedUnlock(context, false); parked = false }
+                else if (ParkedSensor.hasPreciseLocation(context)) { AppSettings.setParkedUnlock(context, true); parked = true }
+                else askLocation.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
+            },
+            divider = false,
+        )
 
         GroupTitle(stringResource(R.string.settings_more))
         NavRow(stringResource(R.string.help), onClick = onHelp)

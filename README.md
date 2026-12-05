@@ -30,9 +30,10 @@ Probado en un **Samsung Galaxy S24+** con un **Geely Emgrand 2026**, en 1080p a 
 
 - **No se conecta a Internet.** No tiene actualizador, analítica, telemetría, anuncios ni cuentas. El
   único tráfico de red es local, hacia el Android Auto del propio teléfono en `127.0.0.1`.
-- **Pocos permisos, todos explicados.** Micrófono (para el Asistente y las llamadas en Android Auto),
-  notificaciones, y ubicación aproximada opcional, solo para el modo noche. Nada de ubicación precisa,
-  contactos, almacenamiento ni instalación de apps.
+- **Pocos permisos, todos explicados.** Micrófono (para el Asistente y las llamadas en Android Auto) y
+  notificaciones. Opcionales: ubicación aproximada para el modo noche, y ubicación precisa solo si activas
+  *Quitar la pausa de seguridad al estar detenido*. Nada de contactos, almacenamiento ni instalación de
+  apps.
 - **Autentica a Android Auto.** La sesión solo continúa si el certificado de Android Auto está firmado por
   la CA de Google Automotive Link; si no, se corta antes de enviar micrófono, toques o video.
 - **Compilación verificable.** La distribución de Gradle y las 410 dependencias están fijadas por SHA-256.
@@ -97,7 +98,8 @@ La app te guía en el teléfono. Los pasos son:
 |---|---|
 | La app dice que **falta un toque** | Android Auto pausa su servidor al reiniciar el teléfono. Toca la notificación y luego ⋮ → *Iniciar servidor unidad princ.* |
 | Se queda en **«Iniciando…»** o Android Auto no responde | En Android Auto: ⋮ → *Detener serv. unidad principal* y luego *Iniciar servidor unidad princ.* Si sigue igual: *Ajustes → Apps → Android Auto → Forzar detención*. |
-| **El coche no muestra nada** al conectar | Espera unos 30 segundos: si el coche no pide video, la app suelta el USB una vez (a los 20 s) y el coche se reconecta solo. Si no, desconecta el cable y vuelve a conectarlo. |
+| **El coche no muestra nada** al conectar | Conecta el teléfono cuando la pantalla del coche ya esté encendida: si el coche arranca con el teléfono conectado, casi nunca responde. Si pasa, a los 20 s el teléfono te avisa con sonido: desconecta el cable del teléfono y vuelve a conectarlo. |
+| «**Pausa de seguridad, vuelve en breve**» al buscar en Spotify u otra app | Es el límite de Android Auto mientras manejas. Usa la voz («Hey Google, pon…»), o activa *Ajustes → Quitar la pausa de seguridad al estar detenido* para que se quite cuando el GPS ve el coche parado. |
 | Se abre la **app QDLink** en lugar de esta | *Ajustes → Apps → QDLink → Abrir de forma predeterminada*, borra la opción, reconecta y elige IBRAE Link. |
 | **No hay sonido** o se pausa solo | Comprueba que el teléfono ya esté conectado por Bluetooth al coche antes de dar play. |
 

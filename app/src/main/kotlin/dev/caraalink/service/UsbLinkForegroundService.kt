@@ -184,6 +184,7 @@ class UsbLinkForegroundService : Service() {
      */
     private fun scheduleNoVideoCheck() {
         cancelNoVideoCheck()
+        getSystemService(NotificationManager::class.java).cancel(REPLUG_NOTIFICATION_ID)
         val runnable = Runnable {
             noVideoRunnable = null
             val now = System.currentTimeMillis()
@@ -191,6 +192,7 @@ class UsbLinkForegroundService : Service() {
             if (!shouldReleaseForNoVideo(now, ConnectionStateHolder.snapshot.phase, lastNoVideoReleaseAt)) return@Runnable
             lastNoVideoReleaseAt = now
             phoneLog.log("the car didn't start video ${NO_VIDEO_MS / 1000}s after plug-in; releasing USB so it reconnects (same as Stop)")
+            showReplugAlert()
             stopping = true
             stopSelfCleanly()
         }
@@ -267,25 +269,32 @@ class UsbLinkForegroundService : Service() {
     }
 
     /**
-     * Android 14 refuses a microphone-typed start from the background (transport reconnects run there),
-     * so fall back to connectedDevice alone rather than failing the session.
+     * Android 14 refuses a microphone- or location-typed start from the background (transport reconnects run
+     * there), so try the richest set of types first and fall back rather than failing the session.
+     * IBRAE Link (2026-12-05): the location type is added only when parked detection is on (ParkedSensor),
+     * so GPS keeps working with the phone locked.
      */
     private fun startForegroundWithMic() {
         val notification = buildNotification(ConnectionStateHolder.snapshot)
         val micGranted = checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED
+        val wantsLocation = dev.caraalink.aa.ParkedSensor.enabled(this)
+        val base = ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE
         // The microphone type only exists from Android 11; on 10 it's an undeclared type and throws.
-        if (micGranted && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+        val mic = if (micGranted && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE else 0
+        val location = if (wantsLocation) ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION else 0
+        for (types in listOf(base or mic or location, base or mic, base or location).distinct().filter { it != base }) {
             try {
-                startForeground(NOTIFICATION_ID, notification,
-                    ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE or ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE)
-                phoneLog.log("service started with microphone")
+                startForeground(NOTIFICATION_ID, notification, types)
+                val hasMic = mic != 0 && (types and mic) != 0
+                val hasLocation = location != 0 && (types and location) != 0
+                phoneLog.log("service started with" + (if (hasMic) " microphone" else "") + (if (hasLocation) " location" else ""))
                 return
             } catch (e: SecurityException) {
-                Log.w(TAG, "startForeground with microphone refused -- retrying connectedDevice only", e)
+                Log.w(TAG, "startForeground with types=$types refused -- trying fewer", e)
             }
         }
         phoneLog.log("service started without microphone (permission=$micGranted)")
-        startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE)
+        startForeground(NOTIFICATION_ID, notification, base)
     }
 
     /** Transport-level read/write failure, as opposed to a clean close or a real unplug. */
@@ -350,6 +359,29 @@ class UsbLinkForegroundService : Service() {
     private fun createNotificationChannel() {
         val channel = NotificationChannel(CHANNEL_ID, getString(R.string.fgs_channel), NotificationManager.IMPORTANCE_LOW)
         getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
+        // IBRAE Link (2026-12-05): audible, because the driver is looking at the car screen, not the phone.
+        val alerts = NotificationChannel(ALERT_CHANNEL_ID, getString(R.string.alert_channel), NotificationManager.IMPORTANCE_HIGH)
+        getSystemService(NotificationManager::class.java).createNotificationChannel(alerts)
+    }
+
+    /**
+     * IBRAE Link (2026-12-05): in the 2026-12-05 drives a car that never started video (phone plugged in before the
+     * car was on) only came back after a physical replug, so say exactly that instead of failing silently.
+     */
+    private fun showReplugAlert() {
+        val openAppIntent = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
+        val notification = NotificationCompat.Builder(this, ALERT_CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_stat_bridge)
+            .setContentTitle(getString(R.string.replug_title))
+            .setContentText(getString(R.string.replug_text))
+            .setStyle(NotificationCompat.BigTextStyle().bigText(getString(R.string.replug_text)))
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setCategory(NotificationCompat.CATEGORY_STATUS)
+            .setAutoCancel(true)
+            .setTimeoutAfter(REPLUG_ALERT_TIMEOUT_MS)
+            .setContentIntent(openAppIntent)
+            .build()
+        runCatching { getSystemService(NotificationManager::class.java).notify(REPLUG_NOTIFICATION_ID, notification) }
     }
 
     private fun updateNotification(snapshot: ConnectionSnapshot) {
@@ -390,6 +422,9 @@ class UsbLinkForegroundService : Service() {
         private const val TAG = "UsbLinkForegroundService"
         private const val CHANNEL_ID = "usb_link"
         private const val NOTIFICATION_ID = 1
+        private const val ALERT_CHANNEL_ID = "car_alerts"
+        private const val REPLUG_NOTIFICATION_ID = 2
+        private const val REPLUG_ALERT_TIMEOUT_MS = 10 * 60_000L
         /** QDLink ignores a cable session within 6 s of the last one (from QDLink's code). */
         private val QD_RECONNECT_DELAYS_MS = longArrayOf(6_000, 6_000, 10_000, 30_000, 60_000)
 
