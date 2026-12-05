@@ -37,7 +37,7 @@ android {
         minSdk = 29
         targetSdk = 34
         versionCode = 1
-        versionName = "1.0.0-ibrae (AA Bridge 1.3.0)"
+        versionName = "1.0.0-beta.1"
         buildConfigField("String", "GIT_SHA", "\"${gitSha()}\"")
     }
 

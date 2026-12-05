@@ -4,6 +4,7 @@
 
 <p align="center">
   <a href="https://github.com/ibrarmz/ibrae-auto-bridge/actions/workflows/android-ci.yml"><img src="https://github.com/ibrarmz/ibrae-auto-bridge/actions/workflows/android-ci.yml/badge.svg?branch=main" alt="Compilación y pruebas"></a>
+  <a href="https://github.com/ibrarmz/ibrae-auto-bridge/releases/latest"><img src="https://img.shields.io/github/v/release/ibrarmz/ibrae-auto-bridge?include_prereleases&label=versi%C3%B3n&color=172133" alt="Última versión"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/licencia-GPL--3.0-172133" alt="Licencia GPL-3.0"></a>
   <img src="https://img.shields.io/badge/Android-10%2B-172133" alt="Android 10 o posterior">
   <img src="https://img.shields.io/badge/Internet-ninguna_conexi%C3%B3n-172133" alt="Sin conexiones a Internet">
@@ -64,8 +65,19 @@ Bluetooth del teléfono hacia el coche.
 
 ## Instalación
 
-Por ahora no hay APK publicado: se compila desde el código y se firma con tu propia clave. El
-procedimiento completo, aislado y verificado, está en [BUILDING.md](BUILDING.md).
+Descarga el APK de la [última versión](https://github.com/ibrarmz/ibrae-auto-bridge/releases/latest) y
+ábrelo en el teléfono. Cada versión trae su SHA-256 y la huella del certificado de firma, que es la misma
+en todas las versiones.
+
+Los APK los compila y firma GitHub Actions desde el código de este repo, con una atestación de
+procedencia que puedes comprobar:
+
+```bash
+gh attestation verify IBRAE-Link-<versión>.apk --repo ibrarmz/ibrae-auto-bridge
+```
+
+¿Prefieres compilarla tú? Sigue [BUILDING.md](BUILDING.md) y fírmala con tu propia clave. No podrás
+instalarla encima de la versión oficial (tienen firmas distintas), solo en su lugar.
 
 ## Configuración (una sola vez)
 

@@ -90,6 +90,35 @@ adb install app/build/outputs/apk/release/app-release.apk
 Las builds **debug** (`assembleDebug`) se instalan como `mx.ibrae.autobridge.debug` y se firman con la
 clave debug **pública** del repositorio. Úsalas solo para pruebas, nunca como instalación permanente.
 
+## Publicar una versión oficial (mantenedor)
+
+Las versiones oficiales las firma GitHub Actions (`.github/workflows/release.yml`) con la clave guardada
+en el environment `release` del repositorio. Solo las etiquetas `v*` pueden usarlo.
+
+**Una sola vez: crear la clave y guardarla en GitHub.** Hazlo tú; nadie más debe ver la contraseña.
+
+```bash
+mkdir -p ~/keys && chmod 700 ~/keys
+distrobox enter ibrae-build -- keytool -genkeypair -v -keystore ~/keys/ibrae-release.jks \
+        -storetype PKCS12 -alias ibrae -keyalg RSA -keysize 4096 -validity 10000
+
+base64 -w0 ~/keys/ibrae-release.jks | gh secret set IBRAE_KEYSTORE_B64 --env release -R ibrarmz/ibrae-auto-bridge
+gh secret set IBRAE_KEY_PASSWORD --env release -R ibrarmz/ibrae-auto-bridge   # la pide sin mostrarla
+gh secret set IBRAE_KEY_ALIAS --env release -R ibrarmz/ibrae-auto-bridge --body ibrae
+```
+
+Haz **copia de seguridad** de `~/keys/ibrae-release.jks` y de su contraseña (por ejemplo, en tu gestor de
+contraseñas). Si se pierden, ninguna versión futura podrá instalarse encima de las publicadas.
+
+**Cada versión:**
+
+1. Sube `versionCode` y cambia `versionName` en `app/build.gradle.kts`.
+2. Escribe las notas en `docs/releases/v<versionName>.md`.
+3. Commit, push y etiqueta: `git tag -a v<versionName> -m "IBRAE Link <versionName>" && git push origin v<versionName>`.
+4. GitHub crea un Release en **borrador** con el APK firmado. Descárgalo, pruébalo en el coche y
+   publícalo desde la página de Releases. Una etiqueta con guion (`v1.0.0-beta.1`) se marca como versión
+   preliminar.
+
 ## Reproducibilidad
 
 Dos compilaciones **limpias** (`clean assembleRelease`) del mismo commit con este entorno producen un APK sin

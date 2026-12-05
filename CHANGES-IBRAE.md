@@ -3,7 +3,7 @@
 Aviso de modificación conforme a la sección 5(a) de la GPL-3.0.
 
 - **Obra original:** AA Bridge 1.3.0, de Ali Morgan — https://github.com/alimorgaan/AA-Bridge, commit `dcc80da`.
-- **Obra derivada:** IBRAE Link 1.0.0-ibrae (antes «IBRAE Auto Bridge»), de ibrarmz — https://github.com/ibrarmz/ibrae-auto-bridge,
+- **Obra derivada:** IBRAE Link 1.0.0-beta.1 (antes «IBRAE Auto Bridge»), de ibrarmz — https://github.com/ibrarmz/ibrae-auto-bridge,
   modificada a partir del 2026-12-05.
 - **Motivo:** reducir la superficie de ataque y eliminar las comunicaciones externas tras la auditoría de
   seguridad (resumen y estado de cada hallazgo en [SECURITY.md](SECURITY.md)), manteniendo Android Auto sobre QDLink por cable.
@@ -28,7 +28,7 @@ transporte QDLink (`link/QdTransport.kt`), la cadena de vídeo (`video/`) y la l
 
 | Archivo | Cambio | Hallazgo |
 |---|---|---|
-| `app/build.gradle.kts` | `applicationId` propio `mx.ibrae.autobridge` (nunca se instala encima de AA Bridge ni recibe sus actualizaciones). Las builds debug llevan el sufijo `.debug`, porque la clave debug es pública. Versión `1.0.0-ibrae`. | V-03 |
+| `app/build.gradle.kts` | `applicationId` propio `mx.ibrae.autobridge` (nunca se instala encima de AA Bridge ni recibe sus actualizaciones). Las builds debug llevan el sufijo `.debug`, porque la clave debug es pública. Versión `1.0.0-beta.1` (antes `1.0.0-ibrae (AA Bridge 1.3.0)`). | V-03 |
 | `MainActivity.kt` | Los ganchos de Intent de depuración solo existen si `BuildConfig.DEBUG` y siempre escuchan en `127.0.0.1` (antes aceptaban cualquier host). | V-04 |
 | `diagnostics/DiagnosticLogger.kt` | Se conservan como máximo 5 archivos de log (20 MiB); antes crecían sin límite. Las exportaciones se llaman `IBRAE-*`. | V-06 |
 | `settings/AppSettings.kt`, `res/xml/root_preferences.xml` | "Guardar el log en Descargas al fallar" queda **desactivado** por defecto. | V-06 |
@@ -50,6 +50,7 @@ transporte QDLink (`link/QdTransport.kt`), la cadena de vídeo (`video/`) y la l
 | `ui/Parts.kt` | En Ajustes, un valor largo (como «Por el Bluetooth del teléfono») va debajo del nombre en vez de partir la fila en dos líneas. | — |
 | `app/build.gradle.kts` | La versión muestra el commit aunque el entorno de compilación no tenga `git` (lo lee de `.git`); antes decía «(unknown)». | — |
 | `README.md`, `SECURITY.md`, `CONTRIBUTING.md` (nuevos), `.github/ISSUE_TEMPLATE/`, `.github/pull_request_template.md`, `docs/` | README nuevo con capturas de la app actual, estado de la auditoría, reporte privado de vulnerabilidades, guía para contribuir y plantillas de issues. Se quitaron el logo y las capturas de AA Bridge. | — |
+| `.github/workflows/release.yml` (nuevo), `docs/releases/` | Releases firmadas: al subir una etiqueta `v<versión>`, GitHub Actions corre las pruebas, compila y firma el APK con la clave guardada en el environment protegido `release`, verifica la firma y el paquete, registra una atestación de procedencia y crea un Release en borrador con el SHA-256 y la huella del certificado. | — |
 | `res/values-es/` (nuevo) | Traducción al español de toda la app y de las opciones de Ajustes. | — |
 | `res/values*/strings.xml` | Nombre de la app, textos de solo cable, atribución "Based on AA Bridge by Ali Morgan". Las traducciones árabes de los textos que cambiaron se eliminaron (se muestra el inglés). | — |
 | `gradle/wrapper/gradle-wrapper.properties` | `distributionSha256Sum` fijado al SHA-256 oficial de Gradle 8.9. | I-05 |
