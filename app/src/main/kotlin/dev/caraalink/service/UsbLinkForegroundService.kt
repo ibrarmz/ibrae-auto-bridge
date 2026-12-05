@@ -408,8 +408,13 @@ class UsbLinkForegroundService : Service() {
             else -> "type $type"
         }
 
-        /** How long after a fresh plug-in the car gets to start video before the USB is released once. */
-        internal const val NO_VIDEO_MS = 8_000L
+        /**
+         * How long after a fresh plug-in the car gets to start video before the USB is released once.
+         * IBRAE Link (2026-12-05), Emgrand logs: a manual Stop ~21 s after plug-in (14:12:46, 14:40:40) made the car
+         * re-attach in 5-7 s with VIDEO_CTRL; a release at 8 s (17:17:28, 2 s after the car's BT_ADDR) got no
+         * re-attach at all. The car sends BT_ADDR 6-9 s after plug-in, so wait well past it.
+         */
+        internal const val NO_VIDEO_MS = 20_000L
         /** Release at most once in this window, so a car that never starts video can't cause a loop. */
         internal const val NO_VIDEO_RELEASE_GAP_MS = 120_000L
         @Volatile private var lastNoVideoReleaseAt = 0L

@@ -97,7 +97,7 @@ La app te guía en el teléfono. Los pasos son:
 |---|---|
 | La app dice que **falta un toque** | Android Auto pausa su servidor al reiniciar el teléfono. Toca la notificación y luego ⋮ → *Iniciar servidor unidad princ.* |
 | Se queda en **«Iniciando…»** o Android Auto no responde | En Android Auto: ⋮ → *Detener serv. unidad principal* y luego *Iniciar servidor unidad princ.* Si sigue igual: *Ajustes → Apps → Android Auto → Forzar detención*. |
-| **El coche no muestra nada** al conectar | Espera unos segundos: si el coche no pide video, la app suelta el USB una vez y el coche se reconecta solo. Si no, toca *Detener* y vuelve a conectar. |
+| **El coche no muestra nada** al conectar | Espera unos 30 segundos: si el coche no pide video, la app suelta el USB una vez (a los 20 s) y el coche se reconecta solo. Si no, desconecta el cable y vuelve a conectarlo. |
 | Se abre la **app QDLink** en lugar de esta | *Ajustes → Apps → QDLink → Abrir de forma predeterminada*, borra la opción, reconecta y elige IBRAE Link. |
 | **No hay sonido** o se pausa solo | Comprueba que el teléfono ya esté conectado por Bluetooth al coche antes de dar play. |
 
