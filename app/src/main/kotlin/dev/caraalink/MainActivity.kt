@@ -37,11 +37,10 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // The app is always dark, so the system bar icons stay light even in the phone's light mode.
-        enableEdgeToEdge(
-            androidx.activity.SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
-            androidx.activity.SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
-        )
+        // IBRAE Auto Bridge (2026-12-05): light "paper" screens get dark bar icons; each screen re-applies its own
+        // style (ui.SystemBars), so the dark "connected" screen switches them back to light.
+        val paper = androidx.activity.SystemBarStyle.light(0xFFE4E7EA.toInt(), 0xFF172133.toInt())
+        enableEdgeToEdge(paper, paper)
         Log.i(TAG, "onCreate: launch intent action=${intent?.action} extras=${intent?.extras}")
         dev.caraalink.diagnostics.CrashMarker.consumeLastCrash(this)?.let { summary ->
             Toast.makeText(this, "Restarted after a crash: $summary", Toast.LENGTH_LONG).show()
@@ -63,7 +62,10 @@ class MainActivity : ComponentActivity() {
                 BackHandler(enabled = screen != Screen.HOME && screen != Screen.SETUP) { back() }
                 when (screen) {
                     Screen.SETUP -> SetupScreen(onDone = { screen = Screen.HOME })
-                    Screen.HOME -> HomeScreen(onOpenSettings = { screen = Screen.SETTINGS })
+                    Screen.HOME -> HomeScreen(
+                        onOpenSettings = { screen = Screen.SETTINGS },
+                        onOpenHelp = { fromSettings = false; screen = Screen.HELP },
+                    )
                     Screen.SETTINGS -> SettingsScreen(
                         onBack = back,
                         onHelp = { fromSettings = true; screen = Screen.HELP },

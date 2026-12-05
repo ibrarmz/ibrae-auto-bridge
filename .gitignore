@@ -30,3 +30,7 @@ usbmon-*.log
 
 # raw device logcat dumps (contain car/device IDs)
 cl*.txt
+
+# IBRAE: exported diagnostic logs contain car/phone identifiers (Bluetooth address, car IDs)
+IBRAE-logs-*/
+IBRAE-logs-*.zip

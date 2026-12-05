@@ -37,6 +37,9 @@ transporte QDLink (`link/QdTransport.kt`), la cadena de vídeo (`video/`) y la l
 | `link/CarSession.kt`, `service/UsbLinkForegroundService.kt`, `connection/`, `ui/` | Simplificados a una única ruta: QDLink por cable. Un accesorio que no sea QDLink se rechaza. | — |
 | `link/MirrorChannels.kt` → `link/MirrorTypes.kt` | Solo quedan los tipos que usa QDLink. | — |
 | `ui/AboutScreen.kt`, `.github/FUNDING.yml` | Enlaces al código fuente de este repo (GPL §6) y donaciones propias (GitHub Sponsors; Mercado Pago opcional). Solo abren el navegador al tocarlos: sin avisos, sin red en la app y sin nada en la pantalla del coche. | — |
+| `ui/` (todas las pantallas), `ui/theme/Theme.kt`, `MainActivity.kt` | Rediseño completo ("el cable"): fondo claro, tinta azul asfalto, estado en una palabra y la ruta teléfono → Android Auto → coche. Ajustes principales en la propia app; el resto sigue en Opciones avanzadas. Botón Detener (usa la acción de parada ya existente del servicio). Se eliminaron `DashParts.kt` y `MenuHint.kt`. | — |
+| `res/font/archivo.ttf`, `assets/licenses/Archivo-OFL.txt` (nuevos) | Fuente Archivo (SIL OFL 1.1, de github.com/google/fonts), empaquetada para no descargar nada. SHA-256 `0e094a7d3c7c4c25cf1310c4b30014f1dae9332220b1c2c88f4fa996f0b05053`. | — |
+| `res/values-es/` (nuevo) | Traducción al español de toda la app y de las opciones de Ajustes. | — |
 | `res/values*/strings.xml` | Nombre de la app, textos de solo cable, atribución "Based on AA Bridge by Ali Morgan". Las traducciones árabes de los textos que cambiaron se eliminaron (se muestra el inglés). | — |
 | `gradle/wrapper/gradle-wrapper.properties` | `distributionSha256Sum` fijado al SHA-256 oficial de Gradle 8.9. | I-05 |
 | `gradle/verification-metadata.xml` (nuevo) | SHA-256 de las 410 dependencias; Gradle rechaza cualquier artefacto que cambie. | I-05 |

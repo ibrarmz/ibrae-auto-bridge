@@ -1,111 +1,131 @@
 package dev.caraalink.ui
 
 import android.content.Intent
+import androidx.annotation.ArrayRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.systemBarsPadding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.Info
-import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.ui.draw.clip
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import dev.caraalink.settings.AppSettings
-import dev.caraalink.ui.theme.Dash
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.painter.Painter
-import androidx.compose.ui.graphics.vector.rememberVectorPainter
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import androidx.compose.material3.LocalTextStyle
-import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextDirection
-import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.sp
+import androidx.preference.PreferenceManager
 import dev.caraalink.R
 import dev.caraalink.settings.SettingsActivity
+import dev.caraalink.ui.theme.Ink
 
-/** Page with a back arrow and a title; Settings, Help and About share it. */
-@Composable
-fun SubScreen(title: String, onBack: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
-    Surface(Modifier.fillMaxSize().dashGlow(Dash.GlowIdle), color = Color.Transparent, contentColor = Dash.Text) {
-        Column(Modifier.fillMaxSize().systemBarsPadding()) {
-            Row(Modifier.padding(horizontal = 8.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = null, tint = Dash.Teal) }
-                Spacer(Modifier.width(2.dp))
-                Text(title.uppercase(), color = Dash.Teal, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.5.sp)
-            }
-            Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), content = content)
-        }
-    }
-}
+// IBRAE Auto Bridge (2026-12-05): the settings people actually change are here, with plain names; everything
+// else stays under "Advanced options" (SettingsActivity). Keys and defaults match res/xml/root_preferences.xml.
+
+/** A list preference shown as a row: its current label, and a dialog to pick another. */
+private data class Choice(val key: String, val default: String, @ArrayRes val labels: Int, @ArrayRes val values: Int)
+
+private val SHAPE = Choice("car_orientation", "auto", R.array.car_orientation_entries, R.array.car_orientation_values)
+private val FILL = Choice("aa_fill_mode", "fit", R.array.aa_fill_mode_entries, R.array.aa_fill_mode_values)
+private val AUDIO = Choice("aa_audio_route", "phone_direct", R.array.aa_audio_route_entries, R.array.aa_audio_route_values)
 
 @Composable
 fun SettingsScreen(onBack: () -> Unit, onHelp: () -> Unit, onAbout: () -> Unit) {
     val context = LocalContext.current
-    SubScreen(stringResource(R.string.settings), onBack) {
-        DashGroup {
-            SettingsRow(painterResource(R.drawable.ic_help), stringResource(R.string.help), onClick = onHelp)
-            SettingsRow(rememberVectorPainter(Icons.Rounded.Info), stringResource(R.string.settings_about), onClick = onAbout)
-            SettingsRow(painterResource(R.drawable.ic_tune), stringResource(R.string.settings_advanced)) {
-                context.startActivity(Intent(context, SettingsActivity::class.java))
-            }
-        }
-        Byline(Modifier.padding(horizontal = 24.dp, vertical = 16.dp))
+    val scope = rememberCoroutineScope()
+    val prefs = remember { PreferenceManager.getDefaultSharedPreferences(context) }
+    var version by remember { mutableStateOf(0) } // bumps after a change so rows re-read their value
+    var picking by remember { mutableStateOf<Choice?>(null) }
+    var reconnect by remember { mutableStateOf(prefs.getBoolean("auto_reconnect_usb", true)) }
+    val advanced = { context.startActivity(Intent(context, SettingsActivity::class.java)) }
+    SystemBars(night = false)
+
+    @Composable
+    fun label(choice: Choice): String {
+        @Suppress("UNUSED_EXPRESSION") version
+        val labels = stringArrayResource(choice.labels)
+        val values = stringArrayResource(choice.values)
+        val current = prefs.getString(choice.key, choice.default)
+        return labels.getOrNull(values.indexOf(current)) ?: ""
+    }
+
+    SubPage(stringResource(R.string.settings), onBack, footer = { BuildLine() }) {
+        GroupTitle(stringResource(R.string.settings_car_screen), top = 28.dp)
+        NavRow(stringResource(R.string.settings_fill), shortLabel(label(FILL))) { picking = FILL }
+        NavRow(stringResource(R.string.settings_shape), shortLabel(label(SHAPE))) { picking = SHAPE }
+        NavRow(stringResource(R.string.settings_profiles), divider = false, onClick = advanced)
+
+        GroupTitle(stringResource(R.string.settings_connection))
+        SwitchRow(
+            stringResource(R.string.settings_reconnect), stringResource(R.string.settings_reconnect_body), reconnect,
+            onChange = { reconnect = it; prefs.edit().putBoolean("auto_reconnect_usb", it).apply() },
+        )
+        NavRow(stringResource(R.string.settings_audio), shortLabel(label(AUDIO)), divider = false) { picking = AUDIO }
+
+        GroupTitle(stringResource(R.string.settings_more))
+        NavRow(stringResource(R.string.help), onClick = onHelp)
+        NavRow(stringResource(R.string.settings_about), onClick = onAbout)
+        NavRow(stringResource(R.string.home_send_logs)) { shareLogs(context, scope) }
+        NavRow(stringResource(R.string.settings_advanced), divider = false, onClick = advanced)
+    }
+
+    picking?.let { choice ->
+        val labels = stringArrayResource(choice.labels)
+        val values = stringArrayResource(choice.values)
+        val current = prefs.getString(choice.key, choice.default)
+        AlertDialog(
+            onDismissRequest = { picking = null },
+            containerColor = Ink.Paper,
+            title = {
+                Text(
+                    stringResource(
+                        when (choice) {
+                            SHAPE -> R.string.settings_shape
+                            FILL -> R.string.settings_fill
+                            else -> R.string.settings_audio
+                        },
+                    ),
+                    color = Ink.Ink,
+                )
+            },
+            text = {
+                Column {
+                    labels.forEachIndexed { i, text ->
+                        val select = {
+                            prefs.edit().putString(choice.key, values[i]).apply()
+                            version++
+                            picking = null
+                        }
+                        Row(
+                            Modifier.fillMaxWidth().heightIn(min = 52.dp).clickable(role = Role.RadioButton, onClick = select),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            RadioButton(
+                                selected = values[i] == current, onClick = select,
+                                colors = RadioButtonDefaults.colors(selectedColor = Ink.Ink, unselectedColor = Ink.Wire),
+                            )
+                            Text(text, Modifier.padding(start = 6.dp), fontSize = 16.sp, color = Ink.Ink)
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { picking = null }) { Text(stringResource(R.string.close), color = Ink.Ink) } },
+        )
     }
 }
 
-/** A dashboard tile holding a few rows. */
-@Composable
-private fun DashGroup(content: @Composable ColumnScope.() -> Unit) {
-    val shape = RoundedCornerShape(18.dp)
-    Column(
-        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp).clip(shape).background(Dash.Tile).border(1.dp, Dash.TileBorder, shape),
-        content = content,
-    )
-}
-
-@Composable
-private fun SettingsRow(icon: Painter, label: String, supporting: String? = null, onClick: () -> Unit) {
-    // Each label reads in its own script's direction but stays on the list's side.
-    val side = if (LocalLayoutDirection.current == LayoutDirection.Ltr) TextAlign.Left else TextAlign.Right
-    val own = TextStyle(textDirection = TextDirection.Content, textAlign = side)
-    ListItem(
-        headlineContent = { Text(label, style = MaterialTheme.typography.bodyLarge.merge(own)) },
-        supportingContent = supporting?.let { { Text(it, color = Dash.Muted, style = LocalTextStyle.current.merge(own)) } },
-        leadingContent = { Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
-        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-        modifier = Modifier.clickable(onClick = onClick),
-    )
-}
+/** The value column shows the option's name only, not its explanation in parentheses. */
+private fun shortLabel(label: String): String = label.substringBefore(" (").trim()
