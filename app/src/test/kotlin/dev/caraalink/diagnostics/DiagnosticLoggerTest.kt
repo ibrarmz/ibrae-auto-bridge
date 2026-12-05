@@ -31,4 +31,26 @@ class DiagnosticLoggerTest {
             assertEquals((0 until 500).toList(), mine)
         }
     }
+
+    @Test
+    fun `pruning keeps only the newest log files and leaves other files alone`() {
+        val dir = tmp.newFolder("logs")
+        val names = (1..8).map { "caraalink-20261201-00000$it.log" }
+        names.forEach { java.io.File(dir, it).writeText("x") }
+        java.io.File(dir, "notes.txt").writeText("keep me")
+
+        DiagnosticLogger.pruneOldLogs(dir, keep = 3)
+
+        assertEquals(names.takeLast(3) + "notes.txt", dir.list()!!.sorted())
+    }
+
+    @Test
+    fun `pruning with fewer files than the limit deletes nothing`() {
+        val dir = tmp.newFolder("few")
+        java.io.File(dir, "caraalink-20261201-000001.log").writeText("x")
+
+        DiagnosticLogger.pruneOldLogs(dir, keep = 3)
+
+        assertEquals(listOf("caraalink-20261201-000001.log"), dir.list()!!.toList())
+    }
 }

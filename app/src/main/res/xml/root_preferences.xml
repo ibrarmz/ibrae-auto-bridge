@@ -107,22 +107,11 @@
             android:defaultValue="auto" />
     </PreferenceCategory>
 
-    <PreferenceCategory android:title="Updates">
-        <SwitchPreferenceCompat
-            android:key="update_auto_check"
-            android:title="Check automatically"
-            android:summary="Check once per app launch; only notifies when something newer actually exists"
-            android:defaultValue="true" />
-        <Preference
-            android:key="check_for_updates_now"
-            android:title="Check for updates now" />
-    </PreferenceCategory>
-
     <PreferenceCategory android:title="Debug">
         <SwitchPreferenceCompat
             android:key="debug_verbose_logging"
             android:title="Protocol sniffer"
-            android:summary="Log every CarbitLink/Android Auto control message with a hex preview, including video/audio frames (noisy -- exported from Developer tools)"
+            android:summary="Log every Android Auto control message with a hex preview, including video/audio frames (noisy -- exported from Developer tools)"
             android:defaultValue="false" />
         <SwitchPreferenceCompat
             android:key="debug_overlay"
@@ -132,8 +121,8 @@
         <SwitchPreferenceCompat
             android:key="auto_save_crash_log"
             android:title="Auto-save crash log to Downloads"
-            android:summary="On a crash, save the current log straight to Downloads automatically -- no need to dig through Developer tools afterward"
-            android:defaultValue="true" />
+            android:summary="On a crash, save the current log to the public Downloads folder. Off by default: logs can contain device details."
+            android:defaultValue="false" />
         <Preference
             android:key="developer_tools"
             android:title="Developer tools"

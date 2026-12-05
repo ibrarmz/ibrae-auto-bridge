@@ -1,6 +1,5 @@
 package dev.caraalink.settings
 
-import dev.caraalink.wireless.RememberedCar
 import android.content.Context
 import androidx.preference.PreferenceManager
 
@@ -27,29 +26,6 @@ object AppSettings {
     fun setDevModeConfirmed(context: Context, value: Boolean) = prefs(context).edit().putBoolean("dev_mode_confirmed", value).apply()
     fun carConnectedOnce(context: Context): Boolean = prefs(context).getBoolean("car_connected_once", false)
     fun setCarConnectedOnce(context: Context) = prefs(context).edit().putBoolean("car_connected_once", true).apply()
-
-    fun supportHelped(context: Context): Boolean = prefs(context).getBoolean("support_helped", false)
-    fun setSupportHelped(context: Context) = prefs(context).edit().putBoolean("support_helped", true).apply()
-    fun supported(context: Context): Boolean = prefs(context).getBoolean("support_supported", false)
-    fun setSupported(context: Context) = prefs(context).edit().putBoolean("support_supported", true).apply()
-    fun supportPopupShownAt(context: Context): Long = prefs(context).getLong("support_popup_shown_at", 0L)
-    fun setSupportPopupShownAt(context: Context, at: Long) = prefs(context).edit().putLong("support_popup_shown_at", at).apply()
-    fun supportCarPageShownAt(context: Context): Long = prefs(context).getLong("support_car_page_shown_at", 0L)
-    fun setSupportCarPageShownAt(context: Context, at: Long) = prefs(context).edit().putLong("support_car_page_shown_at", at).apply()
-
-    /** Developer tools: as if Android Auto just worked and no ask was ever shown. */
-    fun resetSupportAsks(context: Context) = prefs(context).edit()
-        .putBoolean("support_helped", true).putBoolean("support_supported", false)
-        .putLong("support_popup_shown_at", 0L).putLong("support_car_page_shown_at", 0L).apply()
-
-    fun wirelessCar(context: Context): RememberedCar? {
-        val p = prefs(context)
-        val address = p.getString("wireless_car_address", null) ?: return null
-        return RememberedCar(p.getString("wireless_car_name", null) ?: address, address)
-    }
-
-    fun setWirelessCar(context: Context, car: RememberedCar?) = prefs(context).edit()
-        .putString("wireless_car_name", car?.name).putString("wireless_car_address", car?.address).apply()
 
     fun resolutionMode(context: Context): ResolutionMode =
         when (prefs(context).getString("video_resolution_mode", "auto")) {
@@ -129,8 +105,9 @@ object AppSettings {
     fun debugOverlay(context: Context): Boolean =
         prefs(context).getBoolean("debug_overlay", false)
 
+    /** IBRAE Auto Bridge: off by default, so a crash doesn't drop a log into the public Downloads folder. */
     fun autoSaveCrashLog(context: Context): Boolean =
-        prefs(context).getBoolean("auto_save_crash_log", true)
+        prefs(context).getBoolean("auto_save_crash_log", false)
 
     /**
      * When on (default), `AaServiceDiscovery.configFromSettings()` computes
@@ -184,7 +161,4 @@ object AppSettings {
             "bt_preferred" -> AaAudioRoute.BT_PREFERRED
             else -> AaAudioRoute.PHONE_DIRECT
         }
-
-    fun updateAutoCheck(context: Context): Boolean =
-        prefs(context).getBoolean("update_auto_check", true)
 }

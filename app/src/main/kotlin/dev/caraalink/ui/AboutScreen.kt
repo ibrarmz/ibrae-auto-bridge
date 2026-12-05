@@ -26,8 +26,15 @@ import dev.caraalink.R
 
 private const val AUTHOR_URL = "https://github.com/alimorgaan"
 private const val CREDIT_URL = "https://github.com/JObersi10/CarAALink"
-private const val LICENSE_URL = "https://github.com/alimorgaan/AA-Bridge/blob/main/LICENSE"
-private const val SOURCE_URL = "https://github.com/alimorgaan/AA-Bridge"
+private const val UPSTREAM_SOURCE_URL = "https://github.com/alimorgaan/AA-Bridge"
+
+// IBRAE Auto Bridge (2026-12-05): own source repo (GPL-3.0 §6 corresponding source) and opt-in donation
+// links. They only open the browser when tapped; the app itself still makes no network connections.
+private const val SOURCE_URL = "https://github.com/ibrarmz/ibrae-auto-bridge"
+private const val LICENSE_URL = "$SOURCE_URL/blob/main/LICENSE"
+private const val SPONSORS_URL = "https://github.com/sponsors/ibrarmz"
+// Mercado Pago payment link, e.g. "https://link.mercadopago.com.mx/<alias>". Left blank, the row is hidden.
+private const val MERCADO_PAGO_URL = ""
 
 @Composable
 fun AboutScreen(onBack: () -> Unit) {
@@ -49,10 +56,15 @@ fun AboutScreen(onBack: () -> Unit) {
             Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineMedium, color = Dash.Text)
             Text(BuildConfig.VERSION_NAME, style = MaterialTheme.typography.bodyLarge, color = Dash.Muted)
             Spacer(Modifier.height(20.dp))
+            Link(stringResource(R.string.about_source), SOURCE_URL)
+            Link(stringResource(R.string.about_license), LICENSE_URL)
             Link(stringResource(R.string.made_by), AUTHOR_URL)
             Link(stringResource(R.string.about_credit), CREDIT_URL)
-            Link(stringResource(R.string.about_license), LICENSE_URL)
-            Link(stringResource(R.string.about_source), SOURCE_URL)
+            Link(stringResource(R.string.about_upstream_source), UPSTREAM_SOURCE_URL)
+            Spacer(Modifier.height(20.dp))
+            Text(stringResource(R.string.about_donate_title), style = MaterialTheme.typography.titleMedium, color = Dash.Text)
+            Link(stringResource(R.string.about_donate_github), SPONSORS_URL)
+            if (MERCADO_PAGO_URL.isNotBlank()) Link(stringResource(R.string.about_donate_mercadopago), MERCADO_PAGO_URL)
         }
     }
 }

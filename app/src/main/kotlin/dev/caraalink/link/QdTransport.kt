@@ -254,7 +254,7 @@ class QdTransport(
     fun start() {
         val a = conn.accessory
         logger.log("QD accessory: manufacturer=${a.manufacturer} model=${a.model} version=${a.version} " +
-            "description=${a.description} uri=${a.uri} serial=${runCatching { a.serial }.getOrNull()}")
+            "description=${a.description} uri=${a.uri}") // IBRAE: accessory serial no longer logged
         writer = thread(name = "QDLink-writer", isDaemon = true) {
             Process.setThreadPriority(Process.THREAD_PRIORITY_URGENT_DISPLAY)
             writeLoop()

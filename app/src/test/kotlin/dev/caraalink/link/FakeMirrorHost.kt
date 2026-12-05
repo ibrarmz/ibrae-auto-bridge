@@ -1,13 +1,10 @@
 package dev.caraalink.link
 
-/** Records every [MirrorHost] callback a channel fires, for assertions. */
+/** Records every [MirrorHost] callback a transport fires, for assertions. */
 class FakeMirrorHost(private val startVideoResult: Boolean = true) : MirrorHost {
     val capturedConfigs = mutableListOf<CaptureConfig>()
     val touches = mutableListOf<Triple<Int, Int, Int>>()
-    val keys = mutableListOf<Int>()
     val opened = mutableListOf<MirrorStream>()
-    val closed = mutableListOf<MirrorStream>()
-    val frameRequests = mutableListOf<MirrorStream>()
     var startVideoCalls = 0
 
     override fun onCaptureConfig(config: CaptureConfig) {
@@ -23,19 +20,7 @@ class FakeMirrorHost(private val startVideoResult: Boolean = true) : MirrorHost 
         touches.add(Triple(action, x, y))
     }
 
-    override fun onKey(key: Int) {
-        keys.add(key)
-    }
-
     override fun onDataStreamOpen(stream: MirrorStream) {
         opened.add(stream)
-    }
-
-    override fun onDataStreamClosed(stream: MirrorStream) {
-        closed.add(stream)
-    }
-
-    override fun onFrameRequested(stream: MirrorStream) {
-        frameRequests.add(stream)
     }
 }

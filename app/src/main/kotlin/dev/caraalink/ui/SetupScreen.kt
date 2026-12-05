@@ -62,18 +62,18 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
+// IBRAE Auto Bridge: approximate location is asked for (night mode) but optional; precise location is never requested.
 private val SETUP_PERMISSIONS = buildList {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) add(Manifest.permission.POST_NOTIFICATIONS)
-    add(Manifest.permission.ACCESS_FINE_LOCATION)
     add(Manifest.permission.ACCESS_COARSE_LOCATION)
     add(Manifest.permission.RECORD_AUDIO)
 }.toTypedArray()
 
 private fun Context.granted(permission: String) = checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED
 
+/** Location is left out on purpose: without it Android Auto just keeps its own day/night default. */
 fun permissionsGranted(context: Context): Boolean =
     NotificationManagerCompat.from(context).areNotificationsEnabled() &&
-        (context.granted(Manifest.permission.ACCESS_COARSE_LOCATION) || context.granted(Manifest.permission.ACCESS_FINE_LOCATION)) &&
         context.granted(Manifest.permission.RECORD_AUDIO)
 
 private fun progress(context: Context, serverRunning: Boolean) = SetupProgress(
@@ -84,7 +84,7 @@ private fun progress(context: Context, serverRunning: Boolean) = SetupProgress(
 )
 
 @Composable
-fun SetupScreen(onDone: () -> Unit, onOpenNearby: () -> Unit) {
+fun SetupScreen(onDone: () -> Unit) {
     val context = LocalContext.current
     var step by remember { mutableIntStateOf(progress(context, serverRunning = false).currentStep()) }
     var requested by rememberSaveable { mutableStateOf(false) }
@@ -147,9 +147,7 @@ fun SetupScreen(onDone: () -> Unit, onOpenNearby: () -> Unit) {
                         GlowButton(stringResource(R.string.open_aa), { AndroidAutoServer.openSettings(context) })
                     }
                 }
-                StepCard(4, step, R.string.setup_car_title, R.string.setup_car_body) {
-                    TextButton(onClick = onOpenNearby) { Text(stringResource(R.string.home_connect_wireless)) }
-                }
+                StepCard(4, step, R.string.setup_car_title, R.string.setup_car_body, action = null)
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { SendLogsLink() }
                 Spacer(Modifier.height(24.dp))
             }

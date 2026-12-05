@@ -1,0 +1,50 @@
+# Cambios de IBRAE Auto Bridge respecto a AA Bridge
+
+Aviso de modificación conforme a la sección 5(a) de la GPL-3.0.
+
+- **Obra original:** AA Bridge 1.3.0, de Ali Morgan — https://github.com/alimorgaan/AA-Bridge, commit `dcc80da`.
+- **Obra derivada:** IBRAE Auto Bridge 1.0.0-ibrae, de ibrarmz — https://github.com/ibrarmz/ibrae-auto-bridge,
+  modificada a partir del 2026-12-05.
+- **Motivo:** reducir la superficie de ataque y eliminar las comunicaciones externas tras la auditoría de
+  seguridad (`SECURITY_AUDIT.md`), manteniendo Android Auto sobre QDLink por cable.
+
+Se conservan sin cambios funcionales la pila de Android Auto (`aa/`, incluido `assets/aa/headunit.*`), el
+transporte QDLink (`link/QdTransport.kt`), la cadena de vídeo (`video/`) y la lógica de reconexión por cable.
+
+## Eliminado
+
+| Qué | Por qué | Hallazgo de la auditoría |
+|---|---|---|
+| Actualizador desde GitHub Releases (`update/UpdateChecker.kt`), permiso `REQUEST_INSTALL_PACKAGES`, ruta `updates/` del FileProvider y ajustes asociados | Descargaba e instalaba APKs sin verificación propia; era la única conexión a Internet | V-02, V-05, I-06 |
+| Avisos de donación del autor original (`support/`, `ui/SupportDialog.kt`, página semanal en la pantalla del coche, códigos QR, recursos de InstaPay/PayPal, `.github/FUNDING.yml`) | Decisión del usuario; además se dejan de leer el país de la SIM y de la red | I-04 |
+| CarbitLink por USB (`AdbTransport`), canal PXC, canales de duplicación CarbitLink, respuestas GPS al coche (`CarFeatures`) | Alcance: solo QDLink | V-07 |
+| Wi-Fi Direct (`wireless/`, `SocketTransport`, pantalla de coches cercanos, estados inalámbricos) y permisos `ACCESS_WIFI_STATE`, `CHANGE_WIFI_STATE`, `NEARBY_WIFI_DEVICES`, `FOREGROUND_SERVICE_LOCATION` | Alcance: solo cable | V-08, I-01 |
+| `ACCESS_FINE_LOCATION`, `ACCESS_NETWORK_STATE`, `BLUETOOTH_CONNECT` | Sin uso tras lo anterior (o sin uso desde el principio) | I-01 |
+| Diagnósticos de CarbitLink (`AdbHandshakeProbe`, `UsbSnifferDiagnostic`) | Solo servían para CarbitLink | — |
+| Entrada `Carbit/CarbitDriverOversea` del filtro de accesorios USB | Solo QDLink | — |
+| `docs/CarbitLink-Protocol.md` y las especificaciones de los avisos de donación | Documentaban código eliminado | — |
+
+## Modificado
+
+| Archivo | Cambio | Hallazgo |
+|---|---|---|
+| `app/build.gradle.kts` | `applicationId` propio `mx.ibrae.autobridge` (nunca se instala encima de AA Bridge ni recibe sus actualizaciones). Las builds debug llevan el sufijo `.debug`, porque la clave debug es pública. Versión `1.0.0-ibrae`. | V-03 |
+| `MainActivity.kt` | Los ganchos de Intent de depuración solo existen si `BuildConfig.DEBUG` y siempre escuchan en `127.0.0.1` (antes aceptaban cualquier host). | V-04 |
+| `diagnostics/DiagnosticLogger.kt` | Se conservan como máximo 5 archivos de log (20 MiB); antes crecían sin límite. Las exportaciones se llaman `IBRAE-*`. | V-06 |
+| `settings/AppSettings.kt`, `res/xml/root_preferences.xml` | "Guardar el log en Descargas al fallar" queda **desactivado** por defecto. | V-06 |
+| `link/QdTransport.kt` | Ya no se registra el número de serie del accesorio USB. Protocolo sin cambios. | V-06 |
+| `ui/SetupScreen.kt` | La ubicación (solo aproximada) es opcional: la configuración se completa con notificaciones y micrófono. | V-07 |
+| `link/CarSession.kt`, `service/UsbLinkForegroundService.kt`, `connection/`, `ui/` | Simplificados a una única ruta: QDLink por cable. Un accesorio que no sea QDLink se rechaza. | — |
+| `link/MirrorChannels.kt` → `link/MirrorTypes.kt` | Solo quedan los tipos que usa QDLink. | — |
+| `ui/AboutScreen.kt`, `.github/FUNDING.yml` | Enlaces al código fuente de este repo (GPL §6) y donaciones propias (GitHub Sponsors; Mercado Pago opcional). Solo abren el navegador al tocarlos: sin avisos, sin red en la app y sin nada en la pantalla del coche. | — |
+| `res/values*/strings.xml` | Nombre de la app, textos de solo cable, atribución "Based on AA Bridge by Ali Morgan". Las traducciones árabes de los textos que cambiaron se eliminaron (se muestra el inglés). | — |
+| `gradle/wrapper/gradle-wrapper.properties` | `distributionSha256Sum` fijado al SHA-256 oficial de Gradle 8.9. | I-05 |
+| `gradle/verification-metadata.xml` (nuevo) | SHA-256 de las 410 dependencias; Gradle rechaza cualquier artefacto que cambie. | I-05 |
+| `.github/workflows/android-ci.yml` | Acciones fijadas por SHA de commit; compila también la release sin firmar y publica su SHA-256. | I-05 |
+
+## Pendiente (no incluido en esta versión)
+
+- **Autenticación TLS de la sesión con Android Auto (V-01):** requiere comprobar primero en el teléfono qué
+  certificado presenta Android Auto. Hasta entonces, el riesgo depende de que no haya apps maliciosas
+  instaladas.
+- **Actualización de dependencias y de `targetSdk`:** en una iteración posterior, con pruebas en el coche.

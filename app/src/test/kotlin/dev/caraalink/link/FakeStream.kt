@@ -1,8 +1,7 @@
 package dev.caraalink.link
 
 /**
- * Headless stand-in for [AdbTransport.Stream] -- no USB accessory, no
- * ADB framing, just what [MirrorStream] promises. Captures every
+ * Headless [MirrorStream] -- no USB accessory, just what [MirrorStream] promises. Captures every
  * `write()` so a test can assert on the exact reply bytes a channel sent.
  */
 class FakeStream(override val localId: Int = 1) : MirrorStream {

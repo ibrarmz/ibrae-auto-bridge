@@ -20,11 +20,12 @@ android {
     compileSdk = 34
 
     defaultConfig {
-        applicationId = "io.github.alimorgaan.aabridge"
+        // IBRAE Auto Bridge: own application id, so it never installs over (or is updated by) AA Bridge.
+        applicationId = "mx.ibrae.autobridge"
         minSdk = 29
         targetSdk = 34
-        versionCode = 7
-        versionName = "1.3.0"
+        versionCode = 1
+        versionName = "1.0.0-ibrae (AA Bridge 1.3.0)"
         buildConfigField("String", "GIT_SHA", "\"${gitSha()}\"")
     }
 
@@ -58,6 +59,12 @@ android {
     }
 
     buildTypes {
+        debug {
+            // The debug key is public (committed), so debug builds get their own id and can
+            // never be installed as an update of a release build signed with a private key.
+            applicationIdSuffix = ".debug"
+            versionNameSuffix = "-debug"
+        }
         release {
             isMinifyEnabled = false
             signingConfig = signingConfigs.findByName("release")

@@ -9,10 +9,8 @@
   field was present in the original resource but not cited verbatim by the
   RE pass — left unset here (matches any version) rather than guessed.
 -->
+<!-- IBRAE Auto Bridge: QDLink only; the CarbitLink accessory entry was removed. -->
 <resources>
-    <usb-accessory
-        manufacturer="Carbit"
-        model="CarbitDriverOversea" />
     <usb-accessory
         manufacturer="Neusoft"
         model="QDriveLink" />

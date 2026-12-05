@@ -1,33 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <!-- CONFIRMED by RE pass 1 (claude/roadmap.md): phone is the USB
          *accessory*, head unit is the USB *host*. -->
     <uses-feature android:name="android.hardware.usb.accessory" android:required="true" />
 
+    <!-- IBRAE Auto Bridge: QDLink over cable only. Removed from AA Bridge: Wi-Fi Direct
+         (ACCESS/CHANGE_WIFI_STATE, NEARBY_WIFI_DEVICES, FOREGROUND_SERVICE_LOCATION), precise
+         location and network state (CarbitLink GPS/network replies), the updater
+         (REQUEST_INSTALL_PACKAGES) and the unused BLUETOOTH_CONNECT. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
+    <!-- Android Auto's voice assistant and calls. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
-    <uses-permission android:name="android.permission.WAKE_LOCK" />
-    <uses-permission android:name="android.permission.INTERNET" />
-    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
-    <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
-    <uses-permission
-        android:name="android.permission.NEARBY_WIFI_DEVICES"
-        android:usesPermissionFlags="neverForLocation"
-        tools:targetApi="33" />
-    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
-    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
-    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
-    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
-    <!-- Installing the downloaded update APK ourselves (instead of just
-         opening the release page and making the user do it) needs this on
-         API 26+, same as any app distributed outside the Play Store. -->
-    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- Required for ANY socket, including the loopback one to Android Auto on 127.0.0.1:5277.
+         The app no longer opens any connection to the internet. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Optional: night mode from the sun's position. Never sent anywhere. -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <!-- Package visibility (API 30+): needed to launch Android Auto for the
          one-click head-unit-server start. -->

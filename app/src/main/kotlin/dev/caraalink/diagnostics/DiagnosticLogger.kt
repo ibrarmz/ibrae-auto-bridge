@@ -65,7 +65,7 @@ class DiagnosticLogger(private val context: Context, private val tag: String) {
         latestLogFile()
         val dir = File(context.cacheDir, "reports").apply { mkdirs() }
         dir.listFiles()?.forEach { it.delete() }
-        val zip = File(dir, "AABridge-logs-${SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date())}.zip")
+        val zip = File(dir, "IBRAE-logs-${SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date())}.zip")
         ZipOutputStream(zip.outputStream()).use { out ->
             logDir(context).listFiles()?.sortedBy { it.name }?.forEach { f ->
                 out.putNextEntry(ZipEntry(f.name))
@@ -90,7 +90,7 @@ class DiagnosticLogger(private val context: Context, private val tag: String) {
      * tap. Returns the saved file's display name, or null on failure.
      */
     fun saveToDownloads(file: File): String? {
-        val name = "AABridge-${file.name}"
+        val name = "IBRAE-${file.name}"
         val resolver = context.contentResolver
         val values = android.content.ContentValues().apply {
             put(android.provider.MediaStore.Downloads.DISPLAY_NAME, name)
@@ -105,6 +105,9 @@ class DiagnosticLogger(private val context: Context, private val tag: String) {
 
     companion object {
         private const val MAX_BYTES_PER_FILE = 4L * 1024 * 1024 // 4 MiB, then roll over
+        /** At most 5 x 4 MiB of logs on the device. */
+        private const val MAX_LOG_FILES = 5
+        private const val LOG_PREFIX = "caraalink-"
         private val TIMESTAMP_FORMAT = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS", Locale.US)
 
         // One thread owns the file and callers only enqueue, so the AA receive loop
@@ -126,10 +129,21 @@ class DiagnosticLogger(private val context: Context, private val tag: String) {
             if (existing != null && out != null && bytesWritten <= MAX_BYTES_PER_FILE) return existing
             out?.close()
             val stamp = SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date())
-            val file = File(logDir(context), "caraalink-$stamp.log")
+            val file = File(logDir(context), "$LOG_PREFIX$stamp.log")
             out = BufferedWriter(FileWriter(file, true))
             bytesWritten = file.length()
+            pruneOldLogs(logDir(context), MAX_LOG_FILES)
             return file.also { currentFileRef = it }
+        }
+
+        /**
+         * IBRAE Auto Bridge: logs used to grow without bound (a new 4 MiB file per launch).
+         * Keeps the [keep] newest log files in [dir] -- names carry a sortable timestamp -- and
+         * deletes the rest. Files that aren't logs are left alone.
+         */
+        internal fun pruneOldLogs(dir: File, keep: Int) {
+            val logs = dir.listFiles { f -> f.isFile && f.name.startsWith(LOG_PREFIX) && f.name.endsWith(".log") } ?: return
+            logs.sortedBy { it.name }.dropLast(keep).forEach { it.delete() }
         }
 
         private fun write(context: Context, timeMs: Long, line: String) = writer.execute {
