@@ -30,4 +30,18 @@ class LinkPolicyTest {
         assertEquals(60_000L, UsbLinkForegroundService.reconnectDelayMs(50))
         assertEquals(6_000L, UsbLinkForegroundService.reconnectDelayMs(0))
     }
+
+    @Test
+    fun releasesUsbOnceWhenTheCarNeverStartsVideo() {
+        val gap = UsbLinkForegroundService.NO_VIDEO_RELEASE_GAP_MS
+        // Plugged in, no VIDEO_CTRL yet, never released before: release.
+        assertTrue(UsbLinkForegroundService.shouldReleaseForNoVideo(1_000_000L, ConnectionPhase.ATTACHED, 0L))
+        // Video already running, or the session already ended: leave it alone.
+        assertFalse(UsbLinkForegroundService.shouldReleaseForNoVideo(1_000_000L, ConnectionPhase.STREAMING, 0L))
+        assertFalse(UsbLinkForegroundService.shouldReleaseForNoVideo(1_000_000L, ConnectionPhase.ERROR, 0L))
+        // The attach that follows a release doesn't release again (no loop)...
+        assertFalse(UsbLinkForegroundService.shouldReleaseForNoVideo(1_000_000L + 10_000L, ConnectionPhase.ATTACHED, 1_000_000L))
+        // ...but a later drive can.
+        assertTrue(UsbLinkForegroundService.shouldReleaseForNoVideo(1_000_000L + gap, ConnectionPhase.ATTACHED, 1_000_000L))
+    }
 }

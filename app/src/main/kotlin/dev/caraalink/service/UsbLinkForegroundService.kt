@@ -49,6 +49,7 @@ class UsbLinkForegroundService : Service() {
     // accessory chooser; a real unplug is handled by [detachReceiver].
     private var transportReconnectAttempts = 0
     private var transportReconnectRunnable: Runnable? = null
+    private var noVideoRunnable: Runnable? = null
     private var stopping = false
 
     private val phoneLog by lazy { DiagnosticLogger(this, "phone") }
@@ -56,7 +57,7 @@ class UsbLinkForegroundService : Service() {
     private val stateListener: (ConnectionSnapshot) -> Unit = {
         updateNotification(it)
         if (it.phase == ConnectionPhase.STREAMING) {
-            handler.post { transportReconnectAttempts = 0 }
+            handler.post { transportReconnectAttempts = 0; cancelNoVideoCheck() }
             AppSettings.setCarConnectedOnce(this)
         }
     }
@@ -82,9 +83,34 @@ class UsbLinkForegroundService : Service() {
             phoneLog.log(intent.action.orEmpty().substringAfterLast('.'))
     }
 
+    /**
+     * IBRAE Link (2026-12-05): with the default audio route the phone plays
+     * Android Auto's sound over its own Bluetooth to the car, so whether that link is
+     * up decides if there is sound. A drive on 2026-12-05 had no sound on the first
+     * plug-in and the log could not say why; this records the phone's outputs (the
+     * first callback lists the current ones) and where media plays, locally only.
+     */
+    private val audioDeviceLog = object : android.media.AudioDeviceCallback() {
+        override fun onAudioDevicesAdded(added: Array<out android.media.AudioDeviceInfo>) = logOutputs("added", added)
+        override fun onAudioDevicesRemoved(removed: Array<out android.media.AudioDeviceInfo>) = logOutputs("removed", removed)
+    }
+
+    private fun logOutputs(what: String, devices: Array<out android.media.AudioDeviceInfo>) {
+        val outputs = devices.filter { it.isSink }
+        if (outputs.isEmpty()) return
+        phoneLog.log("audio outputs $what: " + outputs.joinToString { "${outputTypeName(it.type)} '${it.productName}'" })
+        val am = getSystemService(android.media.AudioManager::class.java) ?: return
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            val media = android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_MEDIA).build()
+            val route = runCatching { am.getAudioDevicesForAttributes(media) }.getOrDefault(emptyList())
+            phoneLog.log("media plays on: " + route.joinToString { "${outputTypeName(it.type)} '${it.productName}'" }.ifEmpty { "nothing" })
+        }
+    }
+
     override fun onCreate() {
         super.onCreate()
         createNotificationChannel()
+        getSystemService(android.media.AudioManager::class.java)?.registerAudioDeviceCallback(audioDeviceLog, handler)
         registerReceiver(screenReceiver, IntentFilter(Intent.ACTION_SCREEN_OFF).apply {
             addAction(Intent.ACTION_SCREEN_ON)
             addAction(Intent.ACTION_USER_PRESENT)
@@ -142,7 +168,39 @@ class UsbLinkForegroundService : Service() {
         if (started) {
             acquireWakeLock()
             beginSession(accessory)
+            scheduleNoVideoCheck()
         }
+    }
+
+    /**
+     * IBRAE Link (2026-12-05): on the first plug-in of a drive the Emgrand's
+     * head unit answered CAR_INFO and VIDEO_ARGS but never sent VIDEO_CTRL
+     * PlayStatus=1 (3 of 3 drives in the 2026-12-05 logs). Each time, tapping Stop
+     * (which releases the accessory) made the car attach again within 5-7 s
+     * without touching the cable, and that attach got VIDEO_CTRL ~50 ms after
+     * VIDEO_ARGS. Re-opening the old accessory instead does not work: in the first
+     * drive every retry got "openAccessory() returned null" until a physical
+     * replug. So do what Stop does, once, and let the new attach start the session.
+     */
+    private fun scheduleNoVideoCheck() {
+        cancelNoVideoCheck()
+        val runnable = Runnable {
+            noVideoRunnable = null
+            val now = System.currentTimeMillis()
+            if (stopping || session == null) return@Runnable
+            if (!shouldReleaseForNoVideo(now, ConnectionStateHolder.snapshot.phase, lastNoVideoReleaseAt)) return@Runnable
+            lastNoVideoReleaseAt = now
+            phoneLog.log("the car didn't start video ${NO_VIDEO_MS / 1000}s after plug-in; releasing USB so it reconnects (same as Stop)")
+            stopping = true
+            stopSelfCleanly()
+        }
+        noVideoRunnable = runnable
+        handler.postDelayed(runnable, NO_VIDEO_MS)
+    }
+
+    private fun cancelNoVideoCheck() {
+        noVideoRunnable?.let { handler.removeCallbacks(it) }
+        noVideoRunnable = null
     }
 
     private fun beginSession(accessory: UsbAccessory) {
@@ -181,6 +239,8 @@ class UsbLinkForegroundService : Service() {
     }
 
     override fun onDestroy() {
+        cancelNoVideoCheck()
+        runCatching { getSystemService(android.media.AudioManager::class.java)?.unregisterAudioDeviceCallback(audioDeviceLog) }
         session?.stop()
         session = null
         ConnectionStateHolder.removeListener(stateListener)
@@ -261,6 +321,7 @@ class UsbLinkForegroundService : Service() {
     }
 
     private fun cleanUp() {
+        cancelNoVideoCheck()
         transportReconnectRunnable?.let { handler.removeCallbacks(it) }
         transportReconnectRunnable = null
         session?.stop()
@@ -334,6 +395,27 @@ class UsbLinkForegroundService : Service() {
 
         const val ACTION_STOP = "dev.caraalink.service.action.STOP"
         const val ACTION_START_SESSION = "dev.caraalink.service.action.START_SESSION"
+
+        internal fun outputTypeName(type: Int): String = when (type) {
+            android.media.AudioDeviceInfo.TYPE_BLUETOOTH_A2DP -> "Bluetooth A2DP"
+            android.media.AudioDeviceInfo.TYPE_BLUETOOTH_SCO -> "Bluetooth call"
+            android.media.AudioDeviceInfo.TYPE_BLE_HEADSET, android.media.AudioDeviceInfo.TYPE_BLE_SPEAKER -> "Bluetooth LE"
+            android.media.AudioDeviceInfo.TYPE_BUILTIN_SPEAKER -> "phone speaker"
+            android.media.AudioDeviceInfo.TYPE_BUILTIN_EARPIECE -> "earpiece"
+            android.media.AudioDeviceInfo.TYPE_USB_ACCESSORY -> "USB accessory"
+            android.media.AudioDeviceInfo.TYPE_USB_DEVICE, android.media.AudioDeviceInfo.TYPE_USB_HEADSET -> "USB audio"
+            android.media.AudioDeviceInfo.TYPE_WIRED_HEADPHONES, android.media.AudioDeviceInfo.TYPE_WIRED_HEADSET -> "wired"
+            else -> "type $type"
+        }
+
+        /** How long after a fresh plug-in the car gets to start video before the USB is released once. */
+        internal const val NO_VIDEO_MS = 8_000L
+        /** Release at most once in this window, so a car that never starts video can't cause a loop. */
+        internal const val NO_VIDEO_RELEASE_GAP_MS = 120_000L
+        @Volatile private var lastNoVideoReleaseAt = 0L
+
+        internal fun shouldReleaseForNoVideo(now: Long, phase: ConnectionPhase, lastReleaseAt: Long): Boolean =
+            phase == ConnectionPhase.ATTACHED && now - lastReleaseAt >= NO_VIDEO_RELEASE_GAP_MS
 
         /** A session that just failed stops the service; a leftover ERROR seen by a later update must not. */
         internal fun shouldStopOnError(previous: ConnectionPhase?, snapshot: ConnectionSnapshot): Boolean =
