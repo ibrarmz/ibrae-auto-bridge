@@ -56,7 +56,7 @@ object AppSettings {
         }
 
     fun frameRate(context: Context): Int =
-        prefs(context).getString("video_frame_rate", "30")?.toIntOrNull() ?: 30
+        prefs(context).getString("video_frame_rate", "60")?.toIntOrNull() ?: 60
 
     fun videoBitrateKbps(context: Context): Int =
         prefs(context).getString("video_bitrate_kbps", "6000")?.toIntOrNull() ?: 6000
@@ -70,17 +70,25 @@ object AppSettings {
      * `density` value.
      */
     fun videoDpi(context: Context, width: Int, height: Int): Int {
-        if (videoDpiAuto(context)) {
-            return (minOf(width, height) / 720f * 213).toInt().coerceIn(120, 320)
-        }
+        if (videoDpiAuto(context)) return autoVideoDpi(width, height)
         return manualVideoDpi(context)
     }
+
+    /**
+     * IBRAE Auto Bridge (2026-12-05): the auto formula scales 160 per 720
+     * lines (was 213, the car home-screen value, which looked zoomed in on
+     * Android Auto). Evidence: real drives in the Geely Emgrand 2026
+     * (1760x720 panel) on 2026-12-05 -- 213 at 720p was "too big", the owner
+     * settled on 160 at 720p and 240 at 1080p, which is this same ratio.
+     */
+    fun autoVideoDpi(width: Int, height: Int): Int =
+        (minOf(width, height) / 720f * 160).toInt().coerceIn(120, 320)
 
     /** True if the auto-DPI formula is in use; false means a manual value was set. */
     fun videoDpiAuto(context: Context): Boolean = prefs(context).getBoolean("video_dpi_auto", true)
 
     fun manualVideoDpi(context: Context): Int =
-        prefs(context).getString("video_dpi_manual", "160")?.toIntOrNull() ?: 160
+        prefs(context).getString("video_dpi_manual", "240")?.toIntOrNull() ?: 240
 
     fun audioSampleRateHz(context: Context): Int =
         prefs(context).getString("audio_sample_rate", "48000")?.toIntOrNull() ?: 48000
@@ -131,14 +139,20 @@ object AppSettings {
      * Custom resolution still wins outright when it's set.
      */
     fun videoDownscale720p(context: Context): Boolean =
-        prefs(context).getBoolean("video_downscale_720p", true)
+        prefs(context).getBoolean("video_downscale_720p", false)
 
-    /** Moves every install once onto 720p at 30 fps, which tested much faster than 1080p at 60. */
-    fun applyFastVideoDefaults(context: Context) {
+    /**
+     * IBRAE Auto Bridge (2026-12-05): moves every install once onto 1080p at
+     * 60 fps (replaces upstream's one-time move to 720p at 30 fps). Evidence:
+     * a 12-minute drive on 2026-12-05 (Galaxy S24+, Emgrand 2026) at 1080p60
+     * held 50-60 fps to the car with no errors or thermal warnings, and 720p
+     * looked soft because the app has to enlarge it to the 1760x720 panel.
+     */
+    fun applyHdVideoDefaults(context: Context) {
         val p = prefs(context)
-        if (p.getBoolean("fast_video_defaults", false)) return
-        p.edit().putBoolean("video_downscale_720p", true).putString("video_frame_rate", "30")
-            .putBoolean("fast_video_defaults", true).apply()
+        if (p.getBoolean("ibrae_hd_video_defaults", false)) return
+        p.edit().putBoolean("video_downscale_720p", false).putString("video_frame_rate", "60")
+            .putBoolean("ibrae_hd_video_defaults", true).apply()
     }
 
     /**

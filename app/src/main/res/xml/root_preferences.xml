@@ -29,7 +29,7 @@
             android:title="Target frame rate"
             android:entries="@array/frame_rate_entries"
             android:entryValues="@array/frame_rate_values"
-            android:defaultValue="30" />
+            android:defaultValue="60" />
         <EditTextPreference
             android:key="video_bitrate_kbps"
             android:title="Video bitrate (kbps)"
@@ -45,7 +45,7 @@
             android:title="Manual DPI"
             android:summary="Only used when auto-detect is off"
             android:inputType="number"
-            android:defaultValue="160" />
+            android:defaultValue="240" />
     </PreferenceCategory>
 
     <PreferenceCategory android:title="Audio">
@@ -70,7 +70,7 @@
             android:key="video_downscale_720p"
             android:title="Downscale resolution"
             android:summary="Send AA a 720p frame instead of 1080p -- fewer pixels for the same adaptive bitrate to cover, less blocky. Separate from Custom resolution below."
-            android:defaultValue="true" />
+            android:defaultValue="false" />
         <ListPreference
             android:key="aa_fill_mode"
             android:title="Car screen fill"
