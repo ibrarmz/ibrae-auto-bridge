@@ -43,6 +43,7 @@ transporte QDLink (`link/QdTransport.kt`), la cadena de vídeo (`video/`) y la l
 | `settings/CarProfiles.kt`, `res/values*/arrays.xml` | Los perfiles de coche ya no guardan ni cambian la salida de audio. Opciones de audio renombradas y reordenadas: «Por el Bluetooth del teléfono (recomendado)» primero. | — |
 | `settings/AppSettings.kt`, `CarAALinkApplication.kt`, `res/xml/root_preferences.xml` | Valores por defecto en HD: 1080p a 60 fps (una sola vez en instalaciones existentes, en lugar del paso a 720p/30 del original) y DPI automático de 160 por cada 720 líneas (240 en 1080p) en lugar de 213. Probado en el coche el 2026-12-05. | — |
 | `res/values*/strings.xml`, `README.md`, `BUILDING.md`, CI, `FUNDING.yml` | Nombre visible cambiado a «IBRAE Link» (antes «IBRAE Auto Bridge»). El `applicationId` `mx.ibrae.autobridge` y el nombre de unidad que se anuncia a Android Auto no cambian. | — |
+| `aa/AaPeerCheck.kt` (nuevo), `aa/AaIdentity.kt`, `aa/AaSessionProbe.kt` | La sesión con Android Auto ahora autentica al otro extremo: su certificado debe estar firmado por la CA «Google Automotive Link» que ya venía en `assets/aa/headunit.crt` (SHA-256 `49:E5:2E:FC…D1:7F`, la misma que presentó Android Auto en todas las sesiones del 2026-12-05). Si no, la sesión se rechaza antes de enviar micrófono, toques o video, y el log lo dice (`REFUSED the peer…`). Límite: la llave del certificado de Android Auto viene en cada instalación de Android Auto, así que no detiene a un atacante que la extraiga. | V-01 |
 | `res/values-es/` (nuevo) | Traducción al español de toda la app y de las opciones de Ajustes. | — |
 | `res/values*/strings.xml` | Nombre de la app, textos de solo cable, atribución "Based on AA Bridge by Ali Morgan". Las traducciones árabes de los textos que cambiaron se eliminaron (se muestra el inglés). | — |
 | `gradle/wrapper/gradle-wrapper.properties` | `distributionSha256Sum` fijado al SHA-256 oficial de Gradle 8.9. | I-05 |
@@ -51,7 +52,4 @@ transporte QDLink (`link/QdTransport.kt`), la cadena de vídeo (`video/`) y la l
 
 ## Pendiente (no incluido en esta versión)
 
-- **Autenticación TLS de la sesión con Android Auto (V-01):** requiere comprobar primero en el teléfono qué
-  certificado presenta Android Auto. Hasta entonces, el riesgo depende de que no haya apps maliciosas
-  instaladas.
 - **Actualización de dependencias y de `targetSdk`:** en una iteración posterior, con pruebas en el coche.

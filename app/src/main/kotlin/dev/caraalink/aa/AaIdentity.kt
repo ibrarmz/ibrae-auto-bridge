@@ -8,6 +8,7 @@ import java.security.KeyStore
 import java.security.MessageDigest
 import java.security.PrivateKey
 import java.security.SecureRandom
+import java.security.cert.CertificateException
 import java.security.cert.CertificateFactory
 import java.security.cert.X509Certificate
 import java.security.spec.PKCS8EncodedKeySpec
@@ -84,15 +85,22 @@ object AaIdentity {
             val kmf = KeyManagerFactory.getInstance(KeyManagerFactory.getDefaultAlgorithm())
             kmf.init(ks, PASSWORD)
 
-            // Diagnostic stage: we are not yet verifying who the phone claims to
-            // be (the AA gearhead presents no useful client cert at this point),
-            // so accept its side and just record what it sent in the receiver.
-            // Tighten to the Google Automotive Link CA once the handshake shape
-            // is confirmed on real hardware.
+            // IBRAE Link (2026-12-05), audit V-01: we are the TLS client and
+            // Android Auto the server, so its certificate must chain to the bundled
+            // Google Automotive Link CA (see AaPeerCheck). Client certificates are
+            // only seen by the debug-only AaTlsReceiver listener, which stays
+            // permissive: the phone presents none there.
+            val anchor = AaPeerCheck.findAnchor(chain)
             val trust = object : X509TrustManager {
                 override fun checkClientTrusted(chain: Array<out X509Certificate>?, authType: String?) = Unit
-                override fun checkServerTrusted(chain: Array<out X509Certificate>?, authType: String?) = Unit
-                override fun getAcceptedIssuers(): Array<X509Certificate> = emptyArray()
+                override fun checkServerTrusted(chain: Array<out X509Certificate>?, authType: String?) {
+                    val pinned = anchor
+                        ?: throw CertificateException("Google Automotive Link CA is missing from $source; refusing Android Auto's certificate")
+                    AaPeerCheck.problem(chain?.toList().orEmpty(), pinned)?.let {
+                        throw CertificateException("Android Auto's certificate failed the check: $it")
+                    }
+                }
+                override fun getAcceptedIssuers(): Array<X509Certificate> = listOfNotNull(anchor).toTypedArray()
             }
 
             return SSLContext.getInstance("TLS").apply {

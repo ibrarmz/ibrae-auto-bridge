@@ -804,6 +804,9 @@ class AaSessionProbe(
             true
         } catch (e: Exception) {
             logger.log("failed: ${e.javaClass.simpleName}: ${e.message}")
+            // IBRAE Link (2026-12-05), V-01: say plainly when the peer wasn't Android Auto.
+            generateSequence(e as Throwable) { it.cause }.firstOrNull { it is java.security.cert.CertificateException }
+                ?.let { logger.log("REFUSED the peer on ${config.host}:${config.port}: ${it.message}") }
             Log.w(TAG, "session failed", e)
             false
         } finally {
