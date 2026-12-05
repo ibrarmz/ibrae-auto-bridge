@@ -1,0 +1,49 @@
+name: Algo no funciona
+description: Reporta un fallo con pasos para reproducirlo.
+labels: ["fallo"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Antes de adjuntar registros**, quita la dirección Bluetooth y los identificadores de tu coche.
+        Revisa también la sección *Si algo falla* del README.
+  - type: textarea
+    id: que-paso
+    attributes:
+      label: Qué pasó
+      description: Qué esperabas y qué pasó en cambio.
+    validations:
+      required: true
+  - type: textarea
+    id: pasos
+    attributes:
+      label: Pasos para reproducirlo
+      placeholder: |
+        1. Conecté el teléfono al USB
+        2. …
+    validations:
+      required: true
+  - type: input
+    id: coche
+    attributes:
+      label: Coche
+    validations:
+      required: true
+  - type: input
+    id: telefono
+    attributes:
+      label: Teléfono y versión de Android
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Versión de IBRAE Link y de Android Auto
+      description: IBRAE Link está en Ajustes, al final; Android Auto en sus ajustes, abajo.
+    validations:
+      required: true
+  - type: textarea
+    id: registros
+    attributes:
+      label: Registros (opcional, ya revisados)
+      render: text

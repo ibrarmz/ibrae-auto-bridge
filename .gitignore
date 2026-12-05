@@ -34,3 +34,6 @@ cl*.txt
 # IBRAE: exported diagnostic logs contain car/phone identifiers (Bluetooth address, car IDs)
 IBRAE-logs-*/
 IBRAE-logs-*.zip
+
+# Local assistant notes (not part of the project)
+CLAUDE.md

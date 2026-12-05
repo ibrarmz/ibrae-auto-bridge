@@ -1,76 +1,146 @@
+<p align="center">
+  <img src="docs/social-preview.png" alt="IBRAE Link: Android Auto por cable en pantallas QDLink" width="860">
+</p>
+
+<p align="center">
+  <a href="https://github.com/ibrarmz/ibrae-auto-bridge/actions/workflows/android-ci.yml"><img src="https://github.com/ibrarmz/ibrae-auto-bridge/actions/workflows/android-ci.yml/badge.svg?branch=main" alt="Compilación y pruebas"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licencia-GPL--3.0-172133" alt="Licencia GPL-3.0"></a>
+  <img src="https://img.shields.io/badge/Android-10%2B-172133" alt="Android 10 o posterior">
+  <img src="https://img.shields.io/badge/Internet-ninguna_conexi%C3%B3n-172133" alt="Sin conexiones a Internet">
+</p>
+
 # IBRAE Link
 
-Android Auto en coches cuya pantalla solo admite duplicación **QDLink** (Neusoft), por **cable USB**.
-Probado como objetivo: Samsung Galaxy S24+ con Geely Emgrand 2026.
+IBRAE Link lleva **Android Auto** a coches cuya pantalla solo ofrece duplicación **QDLink** (Neusoft),
+usando el **cable USB**. La app se instala en el teléfono: el coche cree que habla con la app QDLink y el
+Android Auto del teléfono cree que está conectado a un estéreo compatible.
 
-IBRAE Link es una versión reducida y endurecida de
-[AA Bridge](https://github.com/alimorgaan/AA-Bridge) (Ali Morgan), que a su vez se basa en
-[CarAALink](https://github.com/JObersi10/CarAALink) (JObersi10). Se distribuye bajo la misma licencia,
-GPL-3.0. Los cambios respecto al original están en [CHANGES-IBRAE.md](CHANGES-IBRAE.md).
+Probado en un **Samsung Galaxy S24+** con un **Geely Emgrand 2026**, en 1080p a 60 fps.
 
-Código fuente: https://github.com/ibrarmz/ibrae-auto-bridge
+<p align="center">
+  <img src="docs/screenshots/inicio.png" alt="Pantalla de inicio: Listo, con la ruta teléfono, Android Auto y coche" width="250">
+  &nbsp;
+  <img src="docs/screenshots/ajustes.png" alt="Ajustes: pantalla del coche, conexión y audio" width="250">
+  &nbsp;
+  <img src="docs/screenshots/ayuda-abrir.png" alt="Ayuda con el botón Abrir Android Auto" width="250">
+</p>
 
-## Qué hace
+## Por qué puedes confiar en ella
 
-La app se ejecuta en el teléfono. Hacia el coche se presenta como un teléfono QDLink; hacia el Android
-Auto del propio teléfono se presenta como una unidad principal (el "servidor de unidad principal" de
-desarrollador de Android Auto, en `127.0.0.1:5277`). El vídeo de Android Auto se envía al coche por el
-cable y los toques en la pantalla del coche vuelven a Android Auto.
+- **No se conecta a Internet.** No tiene actualizador, analítica, telemetría, anuncios ni cuentas. El
+  único tráfico de red es local, hacia el Android Auto del propio teléfono en `127.0.0.1`.
+- **Pocos permisos, todos explicados.** Micrófono (para el Asistente y las llamadas en Android Auto),
+  notificaciones, y ubicación aproximada opcional, solo para el modo noche. Nada de ubicación precisa,
+  contactos, almacenamiento ni instalación de apps.
+- **Autentica a Android Auto.** La sesión solo continúa si el certificado de Android Auto está firmado por
+  la CA de Google Automotive Link; si no, se corta antes de enviar micrófono, toques o video.
+- **Compilación verificable.** La distribución de Gradle y las 410 dependencias están fijadas por SHA-256.
+  La CI compila desde cero en cada cambio, corre las pruebas y publica el SHA-256 del APK.
+- **Código abierto y auditado.** Nació de una auditoría de seguridad de AA Bridge: todo lo que no hacía
+  falta para QDLink por cable se quitó. Cada cambio está en [CHANGES-IBRAE.md](CHANGES-IBRAE.md) y el
+  estado de cada hallazgo en [SECURITY.md](SECURITY.md).
+- **Tus registros no salen del teléfono.** Se guardan en la carpeta privada de la app, con límite de
+  tamaño, y solo se comparten si tú tocas *Enviar registros*.
 
-**Privacidad:** la app no se conecta a Internet. No tiene actualizador, analítica, telemetría ni
-anuncios. El único tráfico de red es local, hacia Android Auto en `127.0.0.1`. Los logs se quedan en el
-teléfono y solo salen si tú los compartes.
+## Cómo funciona
+
+```
+ Android Auto  ──TLS, 127.0.0.1:5277──▶  IBRAE Link  ──H.264 por USB (QDLink)──▶  pantalla del coche
+ (teléfono)    ◀──────── toques ───────   (teléfono)   ◀──────── toques ────────
+```
+
+IBRAE Link se conecta al «servidor de unidad principal» que Android Auto trae para desarrolladores, recibe
+el video de Android Auto, lo codifica en H.264 al tamaño que pide el coche y lo manda por el cable con el
+protocolo QDLink. Los toques en la pantalla del coche hacen el camino de vuelta. El audio va por el
+Bluetooth del teléfono hacia el coche.
 
 ## Qué necesitas
 
-- Un teléfono Android 10 o posterior con Android Auto.
-- Un coche cuya pantalla tenga QDLink.
-- Un cable USB de datos.
+- Un teléfono con **Android 10 o posterior** y la app **Android Auto**.
+- Un coche cuya pantalla tenga **QDLink** (la duplicación de Neusoft; suele aparecer como «QDLink» o
+  «QDriveLink»).
+- Un **cable USB de datos** (los de solo carga no sirven).
+- El teléfono emparejado por **Bluetooth** con el coche, para el sonido.
 
 ## Instalación
 
-No hay APK precompilado: se compila desde el código y se firma con tu propia clave. Consulta
-[BUILDING.md](BUILDING.md).
+Por ahora no hay APK publicado: se compila desde el código y se firma con tu propia clave. El
+procedimiento completo, aislado y verificado, está en [BUILDING.md](BUILDING.md).
 
 ## Configuración (una sola vez)
 
-1. Permite notificaciones y micrófono. La ubicación aproximada es opcional y solo sirve para el modo noche.
-2. Activa el modo desarrollador de Android Auto: en los ajustes de Android Auto, toca *Versión* 10 veces.
-3. Inicia el servidor de Android Auto: toca ⋮ y luego *Start head unit server*.
-4. Conecta el teléfono al puerto USB del coche y elige **IBRAE Link** y **Siempre**.
+La app te guía en el teléfono. Los pasos son:
+
+1. Permite **notificaciones** y **micrófono**. La ubicación aproximada es opcional (solo modo noche).
+2. Abre **Android Auto** con el botón *Abrir Android Auto* de la app. En los teléfonos nuevos no tiene
+   ícono: vive en *Ajustes → Dispositivos conectados → Android Auto*.
+3. Activa sus opciones de desarrollador: baja hasta *Versión* y tócala **10 veces**.
+4. Toca los tres puntos (⋮) y elige **Iniciar servidor unidad princ.** (en inglés, *Start head unit
+   server*).
+5. Conecta el teléfono al USB del coche y elige **IBRAE Link** y **Siempre**.
 
 ## Si algo falla
 
-- **"Android Auto needs a tap":** el servidor de Android Auto se detiene al reiniciar el teléfono. Toca la
-  notificación y luego ⋮ → *Start head unit server*.
-- **Se queda en "Starting…":** Ajustes → Apps → Android Auto → Forzar detención, y vuelve a iniciar el servidor.
-- **Se abre la app QDLink en lugar de esta:** Ajustes → Apps → QDLink → Abrir de forma predeterminada,
-  borra la opción, vuelve a conectar y elige IBRAE Link.
+| Qué pasa | Qué hacer |
+|---|---|
+| La app dice que **falta un toque** | Android Auto pausa su servidor al reiniciar el teléfono. Toca la notificación y luego ⋮ → *Iniciar servidor unidad princ.* |
+| Se queda en **«Iniciando…»** o Android Auto no responde | En Android Auto: ⋮ → *Detener serv. unidad principal* y luego *Iniciar servidor unidad princ.* Si sigue igual: *Ajustes → Apps → Android Auto → Forzar detención*. |
+| **El coche no muestra nada** al conectar | Espera unos segundos: si el coche no pide video, la app suelta el USB una vez y el coche se reconecta solo. Si no, toca *Detener* y vuelve a conectar. |
+| Se abre la **app QDLink** en lugar de esta | *Ajustes → Apps → QDLink → Abrir de forma predeterminada*, borra la opción, reconecta y elige IBRAE Link. |
+| **No hay sonido** o se pausa solo | Comprueba que el teléfono ya esté conectado por Bluetooth al coche antes de dar play. |
+
+En la app, *Ayuda* tiene estas respuestas con un botón directo a Android Auto.
 
 ## Límites conocidos
 
-- El modo desarrollador de Android Auto no es una función oficial: una actualización de Android Auto puede romperlo.
-- Solo QDLink por cable. CarbitLink/EasyConnection y la conexión inalámbrica del original se eliminaron a propósito.
+- Usa el modo desarrollador de Android Auto, que **no es una función oficial**: una actualización de
+  Android Auto podría romperlo.
+- **Solo QDLink por cable.** CarbitLink, EasyConnection y la conexión inalámbrica del proyecto original se
+  quitaron a propósito.
+- Probado a fondo en un solo teléfono y un solo coche. Si lo pruebas en otro, cuéntanos cómo te fue en
+  un [issue](https://github.com/ibrarmz/ibrae-auto-bridge/issues/new/choose).
+
+## Contribuir
+
+Los reportes de coches y teléfonos probados valen tanto como el código. Lee
+[CONTRIBUTING.md](CONTRIBUTING.md) antes de abrir un issue o un pull request, y **nunca publiques tus
+registros sin revisarlos**: contienen la dirección Bluetooth y los identificadores de tu coche.
+
+Para vulnerabilidades, usa el reporte privado que se describe en [SECURITY.md](SECURITY.md).
 
 ## Apoya el proyecto
 
-IBRAE Link es libre y gratuito. Si te resulta útil, puedes apoyar su mantenimiento:
-
-- [GitHub Sponsors](https://github.com/sponsors/ibrarmz)
-
-Las donaciones son voluntarias y no desbloquean nada: la app es igual para todos. Dentro de la app solo
-aparecen como enlaces en *Acerca de*; no hay avisos, ni nada en la pantalla del coche.
+IBRAE Link es libre y gratuito. Si te sirve, puedes apoyar su mantenimiento con
+[GitHub Sponsors](https://github.com/sponsors/ibrarmz). Las donaciones no desbloquean nada: la app es igual
+para todos y nunca te las pide en el coche.
 
 ## Créditos y licencia
 
-- IBRAE Link: modificaciones © 2026 ibrarmz (GPL-3.0).
-- [AA Bridge](https://github.com/alimorgaan/AA-Bridge), de Ali Morgan (GPL-3.0).
-- [CarAALink](https://github.com/JObersi10/CarAALink), de JObersi10.
-- El certificado de unidad principal de Android Auto procede de [aasdk](https://github.com/opencardev/aasdk);
-  ver [PROVENANCE.md](app/src/main/assets/aa/PROVENANCE.md).
+- **IBRAE Link:** modificaciones © 2026 ibrarmz.
+- **[AA Bridge](https://github.com/alimorgaan/AA-Bridge)**, de Ali Morgan. IBRAE Link es una versión
+  reducida y endurecida de AA Bridge.
+- **[CarAALink](https://github.com/JObersi10/CarAALink)**, de JObersi10, en el que se basa AA Bridge.
+- El certificado de unidad principal de Android Auto procede de
+  [aasdk](https://github.com/opencardev/aasdk); ver [PROVENANCE.md](app/src/main/assets/aa/PROVENANCE.md).
+- Tipografía [Archivo](https://github.com/Omnibus-Type/Archivo), con licencia SIL Open Font License,
+  incluida en la app.
 
-GPL-3.0, ver [LICENSE](LICENSE). Si distribuyes el APK a otras personas, la GPL te obliga a ofrecerles
-el código fuente correspondiente.
+Distribuido bajo la [GPL-3.0](LICENSE). Si compartes el APK con otras personas, la GPL te obliga a
+ofrecerles también el código fuente.
 
-Android Auto es una marca de Google LLC. IBRAE Link no está afiliado a Google, a Neusoft (QDLink)
+Android Auto es una marca de Google LLC. IBRAE Link no está afiliado a Google, a Neusoft (QDLink), a Geely
 ni al autor de AA Bridge.
+
+---
+
+<details>
+<summary><b>In English</b></summary>
+
+IBRAE Link is an Android app that brings **Android Auto** to cars whose head unit only supports
+**QDLink** (Neusoft) mirroring, over a **USB cable**. It is a stripped-down, security-hardened fork of
+[AA Bridge](https://github.com/alimorgaan/AA-Bridge): no internet connections, no updater, no analytics,
+an authenticated Android Auto peer and a verifiable build. Tested on a Galaxy S24+ with a Geely Emgrand
+2026. The app is in Spanish and English. Build instructions: [BUILDING.md](BUILDING.md) (Spanish).
+Licence: GPL-3.0.
+
+</details>

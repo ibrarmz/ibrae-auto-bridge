@@ -1,0 +1,41 @@
+name: Reporte de compatibilidad
+description: Cuéntanos si IBRAE Link funciona con tu coche y tu teléfono.
+title: "[Compatibilidad] Marca Modelo Año + teléfono"
+labels: ["compatibilidad"]
+body:
+  - type: input
+    id: coche
+    attributes:
+      label: Coche
+      placeholder: Geely Emgrand 2026
+    validations:
+      required: true
+  - type: input
+    id: telefono
+    attributes:
+      label: Teléfono y versión de Android
+      placeholder: Galaxy S24+, Android 15
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Versión de IBRAE Link
+      description: Está en Ajustes, al final.
+    validations:
+      required: true
+  - type: dropdown
+    id: resultado
+    attributes:
+      label: ¿Funciona?
+      options:
+        - Sí, todo bien
+        - Funciona con problemas
+        - No funciona
+    validations:
+      required: true
+  - type: textarea
+    id: detalles
+    attributes:
+      label: Detalles
+      description: Resolución, sonido, toques, micrófono, reconexión. Lo que hayas notado.
