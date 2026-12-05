@@ -13,7 +13,19 @@ val releaseKeys = rootProject.file("keystore.properties").takeIf { it.exists() }
 /** Short commit this build was made from, written to the diagnostic log. */
 fun gitSha(): String = runCatching {
     providers.exec { commandLine("git", "rev-parse", "--short=10", "HEAD") }.standardOutput.asText.get().trim()
-}.getOrDefault("unknown")
+}.getOrNull() ?: gitShaFromFiles() ?: "unknown"
+
+/** IBRAE Link (2026-12-05): read .git directly when the build box has no git binary. */
+fun gitShaFromFiles(): String? = runCatching {
+    val git = rootProject.file(".git")
+    val head = git.resolve("HEAD").readText().trim()
+    val sha = if (!head.startsWith("ref: ")) head else {
+        val ref = head.removePrefix("ref: ")
+        git.resolve(ref).takeIf { it.isFile }?.readText()?.trim()
+            ?: git.resolve("packed-refs").readLines().firstOrNull { it.endsWith(" $ref") }?.substringBefore(' ')
+    }
+    sha?.takeIf { it.length >= 10 }?.take(10)
+}.getOrNull()
 
 android {
     namespace = "dev.caraalink"

@@ -279,6 +279,8 @@ fun RowRule() {
     Box(Modifier.fillMaxWidth().height(1.dp).background(Ink.Rule))
 }
 
+private const val SHORT_VALUE_CHARS = 14
+
 /** A tappable settings row: label, optional current value, and a subtle chevron. */
 @Composable
 fun NavRow(label: String, value: String? = null, divider: Boolean = true, onClick: () -> Unit) {
@@ -286,8 +288,13 @@ fun NavRow(label: String, value: String? = null, divider: Boolean = true, onClic
         Modifier.fillMaxWidth().heightIn(min = 52.dp).clickable(role = Role.Button, onClick = onClick),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(label, Modifier.weight(1f).padding(vertical = 12.dp), fontSize = 16.sp, color = Ink.Ink)
-        if (value != null) Text(value, Modifier.padding(start = 12.dp), fontSize = 16.sp, color = Ink.Muted, maxLines = 1)
+        // IBRAE Link (2026-12-05): a long value goes under the label (like SwitchRow) so neither wraps.
+        val below = value != null && value.length > SHORT_VALUE_CHARS
+        Column(Modifier.weight(1f).padding(vertical = if (below) 10.dp else 12.dp)) {
+            Text(label, fontSize = 16.sp, color = Ink.Ink)
+            if (below) Text(value!!, fontSize = 14.sp, color = Ink.Muted)
+        }
+        if (value != null && !below) Text(value, Modifier.padding(start = 12.dp), fontSize = 16.sp, color = Ink.Muted, maxLines = 1)
         Icon(
             Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null, tint = Ink.Wire,
             modifier = Modifier.padding(start = 6.dp).size(20.dp),

@@ -1,19 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- IBRAE Link (2026-12-05): status-bar version of the launcher mark (phone → Android Auto → car). -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
-    <group
-        android:scaleX="0.17"
-        android:scaleY="0.17"
-        android:translateX="-3.64"
-        android:translateY="-1.16">
-        <path
-            android:pathData="M32,102 H152 M44,102 Q92,4 140,102 M68,102 V65 M92,102 V53 M116,102 V65"
-            android:strokeColor="#FFFFFFFF"
-            android:strokeWidth="12"
-            android:strokeLineCap="round"
-            android:strokeLineJoin="round" />
-    </group>
+    <path
+        android:pathData="M4.5,12 H10.5 M15,12 H15.01"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="1.8"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M4.5,9.4 a2.6,2.6 0 1,0 0.01,0 Z M10.5,9.4 a2.6,2.6 0 1,0 0.01,0 Z"
+        android:fillColor="#FFFFFFFF" />
+    <path
+        android:pathData="M19.8,9.9 a2.1,2.1 0 1,0 0.01,0 Z"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="1.5" />
 </vector>
