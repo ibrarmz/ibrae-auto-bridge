@@ -1,4 +1,4 @@
-# Compilar IBRAE Auto Bridge de forma segura
+# Compilar IBRAE Link de forma segura
 
 Procedimiento verificado el 2026-12-05 en Bazzite, dentro de un distrobox.
 

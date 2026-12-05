@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">IBRAE Auto Bridge</string>
+    <string name="app_name" translatable="false">IBRAE Link</string>
 
     <!-- Car screen (shown on the head unit) -->
     <string name="car_waiting_title">Start Android Auto on your phone</string>
@@ -65,7 +65,7 @@
     <string name="setup_server_title">Let this app use Android Auto</string>
     <string name="setup_server_body">Inside Android Auto (not in this app), tap the three dots at the top right and choose %1$s.</string>
     <string name="setup_car_title">Plug the cable into the car</string>
-    <string name="setup_car_body">If the phone asks which app to open, choose IBRAE Auto Bridge and Always.</string>
+    <string name="setup_car_body">If the phone asks which app to open, choose IBRAE Link and Always.</string>
     <string name="setup_private">Everything happens on your phone. The app doesn\'t connect to the internet.</string>
 
     <!-- Settings -->
@@ -95,11 +95,11 @@
     <string name="help_dots_q">I can\'t see the three dots</string>
     <string name="help_dots_a">They only appear once the hidden options are on: in Android Auto, scroll to the bottom and tap Version 10 times in a row.</string>
     <string name="help_ask_q">The phone asks which app to open</string>
-    <string name="help_ask_a">Choose IBRAE Auto Bridge, then Always. It won\'t ask again.</string>
+    <string name="help_ask_a">Choose IBRAE Link, then Always. It won\'t ask again.</string>
     <string name="help_starting_q">It stays on \"Starting…\"</string>
     <string name="help_starting_a">Close Android Auto completely: phone Settings, Apps, Android Auto, Force stop. Then open this app and follow the \"Needs a tap\" steps.</string>
     <string name="help_qdlink_q">The QDLink app opens instead</string>
-    <string name="help_qdlink_a">In phone Settings, go to Apps, QDLink, Open by default, and clear it. Unplug, plug back in and choose IBRAE Auto Bridge.</string>
+    <string name="help_qdlink_a">In phone Settings, go to Apps, QDLink, Open by default, and clear it. Unplug, plug back in and choose IBRAE Link.</string>
     <string name="help_setup_again">Run setup again</string>
     <string name="state_expanded">Expanded</string>
     <string name="state_collapsed">Collapsed</string>

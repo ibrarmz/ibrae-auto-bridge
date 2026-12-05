@@ -110,7 +110,7 @@ class DeveloperToolsActivity : Activity() {
         startActivity(
             Intent.createChooser(
                 logger.shareFileIntent(file),
-                "Share IBRAE Auto Bridge logs",
+                "Share IBRAE Link logs",
             )
         )
     }

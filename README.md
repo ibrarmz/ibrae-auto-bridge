@@ -1,9 +1,9 @@
-# IBRAE Auto Bridge
+# IBRAE Link
 
 Android Auto en coches cuya pantalla solo admite duplicación **QDLink** (Neusoft), por **cable USB**.
 Probado como objetivo: Samsung Galaxy S24+ con Geely Emgrand 2026.
 
-IBRAE Auto Bridge es una versión reducida y endurecida de
+IBRAE Link es una versión reducida y endurecida de
 [AA Bridge](https://github.com/alimorgaan/AA-Bridge) (Ali Morgan), que a su vez se basa en
 [CarAALink](https://github.com/JObersi10/CarAALink) (JObersi10). Se distribuye bajo la misma licencia,
 GPL-3.0. Los cambios respecto al original están en [CHANGES-IBRAE.md](CHANGES-IBRAE.md).
@@ -37,7 +37,7 @@ No hay APK precompilado: se compila desde el código y se firma con tu propia cl
 1. Permite notificaciones y micrófono. La ubicación aproximada es opcional y solo sirve para el modo noche.
 2. Activa el modo desarrollador de Android Auto: en los ajustes de Android Auto, toca *Versión* 10 veces.
 3. Inicia el servidor de Android Auto: toca ⋮ y luego *Start head unit server*.
-4. Conecta el teléfono al puerto USB del coche y elige **IBRAE Auto Bridge** y **Siempre**.
+4. Conecta el teléfono al puerto USB del coche y elige **IBRAE Link** y **Siempre**.
 
 ## Si algo falla
 
@@ -45,7 +45,7 @@ No hay APK precompilado: se compila desde el código y se firma con tu propia cl
   notificación y luego ⋮ → *Start head unit server*.
 - **Se queda en "Starting…":** Ajustes → Apps → Android Auto → Forzar detención, y vuelve a iniciar el servidor.
 - **Se abre la app QDLink en lugar de esta:** Ajustes → Apps → QDLink → Abrir de forma predeterminada,
-  borra la opción, vuelve a conectar y elige IBRAE Auto Bridge.
+  borra la opción, vuelve a conectar y elige IBRAE Link.
 
 ## Límites conocidos
 
@@ -54,7 +54,7 @@ No hay APK precompilado: se compila desde el código y se firma con tu propia cl
 
 ## Apoya el proyecto
 
-IBRAE Auto Bridge es libre y gratuito. Si te resulta útil, puedes apoyar su mantenimiento:
+IBRAE Link es libre y gratuito. Si te resulta útil, puedes apoyar su mantenimiento:
 
 - [GitHub Sponsors](https://github.com/sponsors/ibrarmz)
 
@@ -63,7 +63,7 @@ aparecen como enlaces en *Acerca de*; no hay avisos, ni nada en la pantalla del 
 
 ## Créditos y licencia
 
-- IBRAE Auto Bridge: modificaciones © 2026 ibrarmz (GPL-3.0).
+- IBRAE Link: modificaciones © 2026 ibrarmz (GPL-3.0).
 - [AA Bridge](https://github.com/alimorgaan/AA-Bridge), de Ali Morgan (GPL-3.0).
 - [CarAALink](https://github.com/JObersi10/CarAALink), de JObersi10.
 - El certificado de unidad principal de Android Auto procede de [aasdk](https://github.com/opencardev/aasdk);
@@ -72,5 +72,5 @@ aparecen como enlaces en *Acerca de*; no hay avisos, ni nada en la pantalla del 
 GPL-3.0, ver [LICENSE](LICENSE). Si distribuyes el APK a otras personas, la GPL te obliga a ofrecerles
 el código fuente correspondiente.
 
-Android Auto es una marca de Google LLC. IBRAE Auto Bridge no está afiliado a Google, a Neusoft (QDLink)
+Android Auto es una marca de Google LLC. IBRAE Link no está afiliado a Google, a Neusoft (QDLink)
 ni al autor de AA Bridge.

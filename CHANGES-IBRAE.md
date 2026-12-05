@@ -1,9 +1,9 @@
-# Cambios de IBRAE Auto Bridge respecto a AA Bridge
+# Cambios de IBRAE Link respecto a AA Bridge
 
 Aviso de modificación conforme a la sección 5(a) de la GPL-3.0.
 
 - **Obra original:** AA Bridge 1.3.0, de Ali Morgan — https://github.com/alimorgaan/AA-Bridge, commit `dcc80da`.
-- **Obra derivada:** IBRAE Auto Bridge 1.0.0-ibrae, de ibrarmz — https://github.com/ibrarmz/ibrae-auto-bridge,
+- **Obra derivada:** IBRAE Link 1.0.0-ibrae (antes «IBRAE Auto Bridge»), de ibrarmz — https://github.com/ibrarmz/ibrae-auto-bridge,
   modificada a partir del 2026-12-05.
 - **Motivo:** reducir la superficie de ataque y eliminar las comunicaciones externas tras la auditoría de
   seguridad (`SECURITY_AUDIT.md`), manteniendo Android Auto sobre QDLink por cable.
@@ -42,6 +42,7 @@ transporte QDLink (`link/QdTransport.kt`), la cadena de vídeo (`video/`) y la l
 | `aa/AaAudioPlayer.kt`, `aa/AudioHealth.kt` (nuevo) | Audio reproducido por la app (opción experimental): búfer de 250 ms en lugar de unos pocos ms, arranque con 100 ms de colchón, se reconstruye la pista si acumula cortes (5 en 3 s) o si el sistema la da por muerta, y no se fija el Bluetooth si ya es la salida por defecto. Motivo: en la prueba del 2026-12-05 la pista se recreaba cada 40–100 ms (Spotify entrecortado). | — |
 | `settings/CarProfiles.kt`, `res/values*/arrays.xml` | Los perfiles de coche ya no guardan ni cambian la salida de audio. Opciones de audio renombradas y reordenadas: «Por el Bluetooth del teléfono (recomendado)» primero. | — |
 | `settings/AppSettings.kt`, `CarAALinkApplication.kt`, `res/xml/root_preferences.xml` | Valores por defecto en HD: 1080p a 60 fps (una sola vez en instalaciones existentes, en lugar del paso a 720p/30 del original) y DPI automático de 160 por cada 720 líneas (240 en 1080p) en lugar de 213. Probado en el coche el 2026-12-05. | — |
+| `res/values*/strings.xml`, `README.md`, `BUILDING.md`, CI, `FUNDING.yml` | Nombre visible cambiado a «IBRAE Link» (antes «IBRAE Auto Bridge»). El `applicationId` `mx.ibrae.autobridge` y el nombre de unidad que se anuncia a Android Auto no cambian. | — |
 | `res/values-es/` (nuevo) | Traducción al español de toda la app y de las opciones de Ajustes. | — |
 | `res/values*/strings.xml` | Nombre de la app, textos de solo cable, atribución "Based on AA Bridge by Ali Morgan". Las traducciones árabes de los textos que cambiaron se eliminaron (se muestra el inglés). | — |
 | `gradle/wrapper/gradle-wrapper.properties` | `distributionSha256Sum` fijado al SHA-256 oficial de Gradle 8.9. | I-05 |
