@@ -39,6 +39,12 @@ class AaAudioPlayer(
     private var codec: MediaCodec? = null
     private var track: AudioTrack? = null
     private var trackStarted = false
+    private var prerollLeft = 0
+    private val watch = UnderrunWatch()
+    private val attributes = AudioAttributes.Builder()
+        .setUsage(AudioAttributes.USAGE_MEDIA)
+        .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+        .build()
     private val bufferInfo = MediaCodec.BufferInfo()
     private var lastCsd0: ByteArray? = null
     private val logger = dev.caraalink.diagnostics.DiagnosticLogger(context, "aa-audio")
@@ -69,15 +75,22 @@ class AaAudioPlayer(
             logger.log("AAC decoder init failed: $it")
         }.getOrNull() ?: return
 
+        codec = c
+        track = buildTrack()
+        logVolume()
+    }
+
+    /**
+     * IBRAE Auto Bridge (2026-12-05): track construction pulled out so a
+     * stuck track can be replaced mid-song (see [AudioHealth]). The buffer
+     * went from ~2× the platform minimum (tens of ms) to [AudioHealth.BUFFER_MS].
+     */
+    private fun buildTrack(): AudioTrack {
         val channelMask = if (channelCount >= 2) AudioFormat.CHANNEL_OUT_STEREO else AudioFormat.CHANNEL_OUT_MONO
         val minBuf = AudioTrack.getMinBufferSize(sampleRate, channelMask, AudioFormat.ENCODING_PCM_16BIT)
+        val bufferBytes = AudioHealth.bufferBytes(minBuf, sampleRate, channelCount)
         val t = AudioTrack.Builder()
-            .setAudioAttributes(
-                AudioAttributes.Builder()
-                    .setUsage(AudioAttributes.USAGE_MEDIA)
-                    .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
-                    .build(),
-            )
+            .setAudioAttributes(attributes)
             .setAudioFormat(
                 AudioFormat.Builder()
                     .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
@@ -85,9 +98,29 @@ class AaAudioPlayer(
                     .setChannelMask(channelMask)
                     .build(),
             )
-            .setBufferSizeInBytes(minBuf.coerceAtLeast(4096) * 2)
+            .setBufferSizeInBytes(bufferBytes)
             .setTransferMode(AudioTrack.MODE_STREAM)
             .build()
+        applyRouting(t)
+        // Evidence for the next test: log where the system actually sends this track, and when that changes.
+        t.addOnRoutingChangedListener({ r ->
+            logger.log("AA audio: routed to ${r.routedDevice?.let { "${it.productName} (type ${it.type})" } ?: "nothing"}")
+        }, android.os.Handler(android.os.Looper.getMainLooper()))
+        // NOT t.play() here -- see feed(). Starting it now, before any real
+        // PCM exists to write, was confirmed from a real exported log: the
+        // track sat started-but-empty and the system kept cycling it
+        // (logcat spammed "disabled due to previous underrun, restarting"
+        // every ~600ms for the whole session) whenever AA's audio channel
+        // negotiated but never actually sent a data frame (e.g. nothing
+        // was playing on the phone at the time) -- a continuous, pointless
+        // restart loop on its own audio thread, not just silence.
+        trackStarted = false
+        prerollLeft = AudioHealth.prerollBytes(bufferBytes, sampleRate, channelCount)
+        watch.reset(System.currentTimeMillis(), runCatching { t.underrunCount }.getOrDefault(0))
+        return t
+    }
+
+    private fun applyRouting(t: AudioTrack) {
         // CarbitLink's own wire protocol doesn't carry audio to the car at
         // all (its Packet framing for audio is still unconfirmed -- see
         // claude/roadmap.md item 6 -- so nothing here invents bytes for it).
@@ -132,6 +165,12 @@ class AaAudioPlayer(
                 devices?.firstOrNull { it.type == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP }
             } else null
             when {
+                a2dp != null && am != null && alreadyRoutedTo(am, AudioDeviceInfo.TYPE_BLUETOOTH_A2DP) -> {
+                    // IBRAE Auto Bridge (2026-12-05): media already goes to A2DP, so don't pin it.
+                    // Real log: every pinned track was torn down on the spot ("restoreTrack_l:
+                    // dead IAudioTrack ... from setOutputDevice()") right before the restore loop.
+                    logger.log("AA audio -> Bluetooth A2DP (${a2dp.productName}), already the default route")
+                }
                 a2dp != null -> {
                     runCatching { t.preferredDevice = a2dp }
                     logger.log("AA audio -> Bluetooth A2DP (${a2dp.productName})")
@@ -147,6 +186,15 @@ class AaAudioPlayer(
                 }
             }
         }
+    }
+
+    /** True if Android already routes [attributes] to a device of [type] on its own (API 33+; unknown before). */
+    private fun alreadyRoutedTo(am: AudioManager, type: Int): Boolean {
+        if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.TIRAMISU) return false
+        return runCatching { am.getAudioDevicesForAttributes(attributes).any { it.type == type } }.getOrDefault(false)
+    }
+
+    private fun logVolume() {
         // PCM has repeatedly shown up as genuinely written to AudioTrack
         // (confirmed via its own "frames delivered" log on stop()) while
         // still being reported inaudible -- logging the actual media stream
@@ -158,24 +206,45 @@ class AaAudioPlayer(
             val max = am?.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
             logger.log("AA audio: STREAM_MUSIC volume = $vol/$max")
         }
-        // NOT t.play() here -- see feed(). Starting it now, before any real
-        // PCM exists to write, was confirmed from a real exported log: the
-        // track sat started-but-empty and the system kept cycling it
-        // (logcat spammed "disabled due to previous underrun, restarting"
-        // every ~600ms for the whole session) whenever AA's audio channel
-        // negotiated but never actually sent a data frame (e.g. nothing
-        // was playing on the phone at the time) -- a continuous, pointless
-        // restart loop on its own audio thread, not just silence.
+    }
 
-        codec = c
-        track = t
-        trackStarted = false
+    /** Replaces a track that keeps underrunning/being restored by the system. Keeps the decoder. */
+    private fun rebuildTrack(why: String) {
+        logger.log("AA audio: rebuilding playback ($why)")
+        track?.let { runCatching { it.pause(); it.flush() }; runCatching { it.release() } }
+        track = buildTrack()
+    }
+
+    private fun writePcm(pcm: ByteArray) {
+        val t = track ?: return
+        val n = t.write(pcm, 0, pcm.size)
+        if (n < 0) {
+            // ERROR_DEAD_OBJECT / ERROR_INVALID_OPERATION: the system gave up restoring this track.
+            rebuildTrack("write returned $n")
+            track?.write(pcm, 0, pcm.size)
+            return
+        }
+        if (!trackStarted) {
+            // Lazy start with a cushion: the first real PCM is the signal there's
+            // actually something to play (see buildTrack()), and starting only
+            // after PREROLL_MS is queued means a late packet doesn't underrun at once.
+            prerollLeft -= n
+            if (prerollLeft <= 0) {
+                t.play()
+                trackStarted = true
+            }
+            return
+        }
+        val underruns = runCatching { t.underrunCount }.getOrDefault(0)
+        if (watch.shouldRebuild(System.currentTimeMillis(), underruns)) {
+            rebuildTrack("$underruns underruns in ${AudioHealth.WINDOW_MS / 1000}s")
+        }
     }
 
     @Synchronized
     fun feed(aacFrame: ByteArray) {
         val c = codec ?: return
-        val t = track ?: return
+        if (track == null) return
         try {
             val inIndex = c.dequeueInputBuffer(10_000)
             if (inIndex >= 0) {
@@ -190,14 +259,7 @@ class AaAudioPlayer(
                 if (out != null && bufferInfo.size > 0) {
                     val pcm = ByteArray(bufferInfo.size)
                     out.get(pcm)
-                    // Lazy start: the first real PCM is the signal there's
-                    // actually something to play. Starting at setCodecConfig()
-                    // time instead left the track spinning empty -- see there.
-                    if (!trackStarted) {
-                        t.play()
-                        trackStarted = true
-                    }
-                    t.write(pcm, 0, pcm.size)
+                    writePcm(pcm)
                 }
                 c.releaseOutputBuffer(outIndex, false)
                 outIndex = c.dequeueOutputBuffer(bufferInfo, 0)

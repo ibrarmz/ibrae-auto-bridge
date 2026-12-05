@@ -25,7 +25,10 @@ object CarProfiles {
         "video_dpi_auto",
         "video_dpi_manual",
         "aa_fill_mode",
-        "aa_audio_route",
+        // IBRAE Auto Bridge (2026-12-05): "aa_audio_route" removed. It is about
+        // how this phone plays sound, not the car's screen, and loading a profile
+        // must not silently switch it (a profile saved with the app-plays-audio
+        // route would bring back the stutter seen in the 2026-12-05 test).
     )
 
     private fun store(context: Context) = context.getSharedPreferences(PREFS_FILE, Context.MODE_PRIVATE)

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- IBRAE Auto Bridge (2026-12-05): Spanish labels for the options shown in Settings. -->
+<resources>
+    <string-array name="car_orientation_entries">
+        <item>Automática (la detecta el coche)</item>
+        <item>Horizontal (pantalla ancha)</item>
+        <item>Vertical (pantalla alta)</item>
+    </string-array>
+    <string-array name="aa_fill_mode_entries">
+        <item>Ajustar (se ve todo, con bordes negros)</item>
+        <item>Rellenar (de borde a borde, recorta un poco)</item>
+    </string-array>
+    <string-array name="aa_audio_route_entries">
+        <item>Por el Bluetooth del teléfono (recomendado)</item>
+        <item>La app reproduce la música (experimental)</item>
+        <item>Altavoz y micrófono del teléfono</item>
+    </string-array>
+</resources>
