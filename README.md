@@ -124,8 +124,12 @@ Para vulnerabilidades, usa el reporte privado que se describe en [SECURITY.md](S
 
 ## Apoya el proyecto
 
-IBRAE Link es libre y gratuito. Si te sirve, puedes apoyar su mantenimiento con
-[GitHub Sponsors](https://github.com/sponsors/ibrarmz). Las donaciones no desbloquean nada: la app es igual
+IBRAE Link es libre y gratuito. Si te sirve, puedes apoyar su mantenimiento:
+
+- [GitHub Sponsors](https://github.com/sponsors/ibrarmz)
+- [Mercado Pago](https://link.mercadopago.com.mx/ibraelink) (México)
+
+Las donaciones no desbloquean nada: la app es igual
 para todos y nunca te las pide en el coche.
 
 ## Créditos y licencia

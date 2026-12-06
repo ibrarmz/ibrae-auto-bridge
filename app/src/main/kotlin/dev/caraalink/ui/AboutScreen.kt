@@ -42,7 +42,7 @@ private const val CREDIT_URL = "https://github.com/JObersi10/CarAALink"
 private const val SOURCE_URL = "https://github.com/ibrarmz/ibrae-auto-bridge"
 private const val SPONSORS_URL = "https://github.com/sponsors/ibrarmz"
 // Mercado Pago payment link, e.g. "https://link.mercadopago.com.mx/<alias>". Left blank, the button is hidden.
-private const val MERCADO_PAGO_URL = ""
+private const val MERCADO_PAGO_URL = "https://link.mercadopago.com.mx/ibraelink"
 
 @Composable
 fun AboutScreen(onBack: () -> Unit) {

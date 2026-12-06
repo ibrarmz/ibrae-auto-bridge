@@ -3,7 +3,7 @@
 Aviso de modificación conforme a la sección 5(a) de la GPL-3.0.
 
 - **Obra original:** AA Bridge 1.3.0, de Ali Morgan — https://github.com/alimorgaan/AA-Bridge, commit `dcc80da`.
-- **Obra derivada:** IBRAE Link 1.0.0-beta.3 (antes «IBRAE Auto Bridge»), de ibrarmz — https://github.com/ibrarmz/ibrae-auto-bridge,
+- **Obra derivada:** IBRAE Link 1.0.0-beta.4 (antes «IBRAE Auto Bridge»), de ibrarmz — https://github.com/ibrarmz/ibrae-auto-bridge,
   modificada a partir del 2026-12-05.
 - **Motivo:** reducir la superficie de ataque y eliminar las comunicaciones externas tras la auditoría de
   seguridad (resumen y estado de cada hallazgo en [SECURITY.md](SECURITY.md)), manteniendo Android Auto sobre QDLink por cable.
@@ -28,7 +28,7 @@ transporte QDLink (`link/QdTransport.kt`), la cadena de vídeo (`video/`) y la l
 
 | Archivo | Cambio | Hallazgo |
 |---|---|---|
-| `app/build.gradle.kts` | `applicationId` propio `mx.ibrae.autobridge` (nunca se instala encima de AA Bridge ni recibe sus actualizaciones). Las builds debug llevan el sufijo `.debug`, porque la clave debug es pública. Versión `1.0.0-beta.3` (antes `1.0.0-ibrae (AA Bridge 1.3.0)`). | V-03 |
+| `app/build.gradle.kts` | `applicationId` propio `mx.ibrae.autobridge` (nunca se instala encima de AA Bridge ni recibe sus actualizaciones). Las builds debug llevan el sufijo `.debug`, porque la clave debug es pública. Versión `1.0.0-beta.4` (antes `1.0.0-ibrae (AA Bridge 1.3.0)`). | V-03 |
 | `MainActivity.kt` | Los ganchos de Intent de depuración solo existen si `BuildConfig.DEBUG` y siempre escuchan en `127.0.0.1` (antes aceptaban cualquier host). | V-04 |
 | `diagnostics/DiagnosticLogger.kt` | Se conservan como máximo 5 archivos de log (20 MiB); antes crecían sin límite. Las exportaciones se llaman `IBRAE-*`. | V-06 |
 | `settings/AppSettings.kt`, `res/xml/root_preferences.xml` | "Guardar el log en Descargas al fallar" queda **desactivado** por defecto. | V-06 |
@@ -36,7 +36,7 @@ transporte QDLink (`link/QdTransport.kt`), la cadena de vídeo (`video/`) y la l
 | `ui/SetupScreen.kt` | La ubicación (solo aproximada) es opcional: la configuración se completa con notificaciones y micrófono. | V-07 |
 | `link/CarSession.kt`, `service/UsbLinkForegroundService.kt`, `connection/`, `ui/` | Simplificados a una única ruta: QDLink por cable. Un accesorio que no sea QDLink se rechaza. | — |
 | `link/MirrorChannels.kt` → `link/MirrorTypes.kt` | Solo quedan los tipos que usa QDLink. | — |
-| `ui/AboutScreen.kt`, `.github/FUNDING.yml` | Enlaces al código fuente de este repo (GPL §6) y donaciones propias (GitHub Sponsors; Mercado Pago opcional). Solo abren el navegador al tocarlos: sin avisos, sin red en la app y sin nada en la pantalla del coche. | — |
+| `ui/AboutScreen.kt`, `.github/FUNDING.yml` | Enlaces al código fuente de este repo (GPL §6) y donaciones propias (GitHub Sponsors y Mercado Pago). Solo abren el navegador al tocarlos: sin avisos, sin red en la app y sin nada en la pantalla del coche. | — |
 | `ui/` (todas las pantallas), `ui/theme/Theme.kt`, `MainActivity.kt` | Rediseño completo ("el cable"): fondo claro, tinta azul asfalto, estado en una palabra y la ruta teléfono → Android Auto → coche. Ajustes principales en la propia app; el resto sigue en Opciones avanzadas. Botón Detener (usa la acción de parada ya existente del servicio). Se eliminaron `DashParts.kt` y `MenuHint.kt`. | — |
 | `res/font/archivo.ttf`, `assets/licenses/Archivo-OFL.txt` (nuevos) | Fuente Archivo (SIL OFL 1.1, de github.com/google/fonts), empaquetada para no descargar nada. SHA-256 `0e094a7d3c7c4c25cf1310c4b30014f1dae9332220b1c2c88f4fa996f0b05053`. | — |
 | `aa/AaAudioPlayer.kt`, `aa/AudioHealth.kt` (nuevo) | Audio reproducido por la app (opción experimental): búfer de 250 ms en lugar de unos pocos ms, arranque con 100 ms de colchón, se reconstruye la pista si acumula cortes (5 en 3 s) o si el sistema la da por muerta, y no se fija el Bluetooth si ya es la salida por defecto. Motivo: en la prueba del 2026-12-05 la pista se recreaba cada 40–100 ms (Spotify entrecortado). | — |
