@@ -87,7 +87,8 @@ La app te guía en el teléfono. Los pasos son:
 1. Permite **notificaciones** y **micrófono**. La ubicación aproximada es opcional (solo modo noche).
 2. Abre **Android Auto** con el botón *Abrir Android Auto* de la app. En los teléfonos nuevos no tiene
    ícono: vive en *Ajustes → Dispositivos conectados → Android Auto*.
-3. Activa sus opciones de desarrollador: baja hasta *Versión* y tócala **10 veces**.
+3. Activa sus opciones de desarrollador: baja hasta *Acerca de* y toca **10 veces** *Información de la versión y
+   los permisos* (en versiones anteriores de Android Auto se llama solo *Versión*).
 4. Toca los tres puntos (⋮) y elige **Iniciar servidor unidad princ.** (en inglés, *Start head unit
    server*).
 5. Conecta el teléfono al USB del coche y elige **IBRAE Link** y **Siempre**.
@@ -111,8 +112,22 @@ En la app, *Ayuda* tiene estas respuestas con un botón directo a Android Auto.
   Android Auto podría romperlo.
 - **Solo QDLink por cable.** CarbitLink, EasyConnection y la conexión inalámbrica del proyecto original se
   quitaron a propósito.
-- Probado a fondo en un solo teléfono y un solo coche. Si lo pruebas en otro, cuéntanos cómo te fue en
-  un [issue](https://github.com/ibrarmz/ibrae-auto-bridge/issues/new/choose).
+- Probado a fondo en un solo teléfono y un solo coche. Si lo pruebas en otro, cuéntanos cómo te fue (ver
+  abajo).
+
+## Coches probados
+
+| Marca | Modelo | Año | Teléfono | Android | IBRAE Link | Resultado |
+|---|---|---|---|---|---|---|
+| Geely | Emgrand | 2026 | Samsung Galaxy S24+ | 17 | 1.0.0-beta.4 | Funciona: video, toque, audio y micrófono |
+
+¿Lo probaste en otro coche o teléfono? Cuéntanos cómo te fue, aunque no haya funcionado:
+
+- **[Formulario de 2 minutos](https://forms.gle/e39B912mC5NH6uZJA)**, sin cuenta ni datos personales.
+- O en el hilo **[¿Funciona en tu coche?](https://github.com/ibrarmz/ibrae-auto-bridge/discussions/1)** de
+  GitHub Discussions.
+
+Con tu permiso, tu coche se suma a esta tabla (sin tu nombre).
 
 ## Contribuir
 
@@ -160,5 +175,8 @@ IBRAE Link is an Android app that brings **Android Auto** to cars whose head uni
 an authenticated Android Auto peer and a verifiable build. Tested on a Galaxy S24+ with a Geely Emgrand
 2026. The app is in Spanish and English. Build instructions: [BUILDING.md](BUILDING.md) (Spanish).
 Licence: GPL-3.0.
+
+Tried it in another car? Tell us how it went, even if it failed: [2-minute form](https://forms.gle/e39B912mC5NH6uZJA)
+or the [Does it work in your car?](https://github.com/ibrarmz/ibrae-auto-bridge/discussions/1) thread.
 
 </details>
