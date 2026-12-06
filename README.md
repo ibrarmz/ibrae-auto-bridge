@@ -87,8 +87,8 @@ La app te guía en el teléfono. Los pasos son:
 1. Permite **notificaciones** y **micrófono**. La ubicación aproximada es opcional (solo modo noche).
 2. Abre **Android Auto** con el botón *Abrir Android Auto* de la app. En los teléfonos nuevos no tiene
    ícono: vive en *Ajustes → Dispositivos conectados → Android Auto*.
-3. Activa sus opciones de desarrollador: baja hasta *Acerca de* y toca **10 veces** *Información de la versión y
-   los permisos* (en versiones anteriores de Android Auto se llama solo *Versión*).
+3. Activa sus opciones de desarrollador: baja hasta *Acerca de* y toca **10 veces** *Versión* (en algunas
+   versiones se llama *Información de la versión y los permisos*).
 4. Toca los tres puntos (⋮) y elige **Iniciar servidor unidad princ.** (en inglés, *Start head unit
    server*).
 5. Conecta el teléfono al USB del coche y elige **IBRAE Link** y **Siempre**.
